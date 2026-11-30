@@ -294,13 +294,13 @@ export default function AdminCampanhas() {
       {/* Cards de Métricas / Resumo */}
       <View style={s.metricsRow}>
         <View style={s.metricCard}>
-          <Ionicons name="phone-portrait" size={20} color={THEME.primary} />
+          <Ionicons name="phone-portrait" size={16} color={THEME.primary} />
           <Text style={s.metricValue}>{tokenCount}</Text>
           <Text style={s.metricLabel}>Aparelhos Ativos</Text>
         </View>
 
         <View style={s.metricCard}>
-          <Ionicons name="paper-plane" size={20} color={THEME.terracotta} />
+          <Ionicons name="paper-plane" size={16} color={THEME.terracotta} />
           <Text style={s.metricValue}>
             {campaigns.filter((c) => c.status === 'completed').length}
           </Text>
@@ -308,7 +308,7 @@ export default function AdminCampanhas() {
         </View>
 
         <View style={s.metricCard}>
-          <Ionicons name="time" size={20} color="#2563EB" />
+          <Ionicons name="time" size={16} color="#2563EB" />
           <Text style={s.metricValue}>{scheduledCampaigns.length}</Text>
           <Text style={s.metricLabel}>Agendadas</Text>
         </View>
@@ -350,7 +350,7 @@ export default function AdminCampanhas() {
           <ActivityIndicator size="small" color={THEME.terracotta} style={{ marginTop: 20 }} />
         ) : loadError ? (
           <View style={s.emptyState}>
-            <Ionicons name="alert-circle-outline" size={48} color={THEME.error} />
+            <Ionicons name="alert-circle-outline" size={32} color={THEME.error} />
             <Text style={s.emptyTitle}>Erro ao carregar campanhas</Text>
             <Text style={s.emptySub}>
               Não foi possível carregar os dados. Verifique sua conexão e tente novamente.
@@ -362,7 +362,7 @@ export default function AdminCampanhas() {
           </View>
         ) : currentList.length === 0 ? (
           <View style={s.emptyState}>
-            <Ionicons name="notifications-off-outline" size={48} color={THEME.textMuted} />
+            <Ionicons name="notifications-off-outline" size={32} color={THEME.textMuted} />
             <Text style={s.emptyTitle}>Nenhuma campanha aqui</Text>
             <Text style={s.emptySub}>
               {activeTab === 'scheduled'
@@ -405,14 +405,14 @@ export default function AdminCampanhas() {
                 {item.status === 'completed' ? (
                   <View style={s.metricsBadgeRow}>
                     <Text style={s.metricsBadgeItem}>
-                      👥 Destinatários: {item.total_recipients || 0}
+                      Destinatários: {item.total_recipients || 0}
                     </Text>
                     <Text style={[s.metricsBadgeItem, { color: THEME.success }]}>
-                      ✓ Sucessos: {item.success_count || 0}
+                      Sucessos: {item.success_count || 0}
                     </Text>
                     {item.failure_count > 0 ? (
                       <Text style={[s.metricsBadgeItem, { color: THEME.error }]}>
-                        ✕ Falhas: {item.failure_count}
+                        Falhas: {item.failure_count}
                       </Text>
                     ) : null}
                   </View>
@@ -486,17 +486,22 @@ const s = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: THEME.cardBg,
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
   },
   backBtn: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   topBarTitle: {
+    flex: 1,
     fontSize: 18,
     fontWeight: '800',
     color: THEME.textDark,
@@ -506,8 +511,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: THEME.terracotta,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
+    height: 40,
+    borderRadius: 10,
   },
   createBtnText: {
     color: '#FFF',
@@ -517,16 +522,17 @@ const s = StyleSheet.create({
   },
   metricsRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
   },
   metricCard: {
     flex: 1,
     backgroundColor: THEME.cardBg,
     borderRadius: 12,
-    padding: 12,
-    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    alignItems: 'flex-start',
     borderWidth: 1,
     borderColor: THEME.border,
   },
@@ -534,25 +540,25 @@ const s = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: THEME.textDark,
-    marginTop: 4,
+    marginTop: 2,
   },
   metricLabel: {
     fontSize: 11,
     color: THEME.textMuted,
-    marginTop: 2,
-    textAlign: 'center',
+    marginTop: 1,
   },
   tabsContainer: {
     flexDirection: 'row',
-    marginHorizontal: 16,
-    marginBottom: 8,
+    marginHorizontal: 12,
+    marginBottom: 4,
     backgroundColor: '#E7E5E4',
     borderRadius: 8,
     padding: 3,
   },
   tabButton: {
     flex: 1,
-    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 6,
   },
@@ -569,19 +575,19 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   listContent: {
-    padding: 16,
-    paddingBottom: 40,
+    padding: 12,
+    paddingBottom: 24,
   },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: THEME.textDark,
-    marginTop: 12,
+    marginTop: 8,
   },
   emptySub: {
     fontSize: 13,
@@ -592,9 +598,9 @@ const s = StyleSheet.create({
   },
   campaignCard: {
     backgroundColor: THEME.cardBg,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 12,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: THEME.border,
   },
@@ -602,7 +608,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   badge: {
     paddingHorizontal: 8,
@@ -619,10 +625,10 @@ const s = StyleSheet.create({
     fontWeight: '500',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: THEME.textDark,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   cardBody: {
     fontSize: 13,
@@ -676,8 +682,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: THEME.primary,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+    minHeight: 36,
+    borderRadius: 8,
   },
   actionTriggerText: {
     color: '#FFF',
@@ -686,9 +692,10 @@ const s = StyleSheet.create({
     marginLeft: 4,
   },
   actionCancelBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
+    paddingHorizontal: 12,
+    minHeight: 36,
+    justifyContent: 'center',
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: THEME.border,
   },
@@ -700,8 +707,8 @@ const s = StyleSheet.create({
   actionDeleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    minHeight: 36,
   },
   actionDeleteText: {
     color: THEME.error,

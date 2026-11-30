@@ -244,8 +244,7 @@ export default function AdminPromocoes() {
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>Central de Promoções</Text>
-          <Text style={s.headerSub}>Portal de Campanhas e Banners</Text>
+          <Text style={s.headerTitle} numberOfLines={1}>Promoções</Text>
         </View>
         <Pressable onPress={loadData} style={s.refreshBtn}>
           <Ionicons name="refresh" size={20} color="#D97706" />
@@ -257,51 +256,30 @@ export default function AdminPromocoes() {
       ) : (
         <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
           
-          {/* iFood Marketing Portal Summary Hero Card */}
-          <LinearGradient
-            colors={['#1F2937', '#111827', '#92400E']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={s.heroCard}
-          >
-            <View style={s.heroBadgeRow}>
-              <View style={s.heroPill}>
-                <Ionicons name="flame" size={13} color="#FBBF24" />
-                <Text style={s.heroPillText}>DESTAQUES DA LOJA</Text>
-              </View>
-              <View style={[s.statusPill, activeCount > 0 ? s.statusPillActive : s.statusPillPaused]}>
+          {/* Resumo compacto */}
+          <View style={s.metricsRow}>
+            <View style={s.metricItem}>
+              <Text style={s.metricLabel}>Status</Text>
+              <View style={s.metricStatusRow}>
                 <View style={[s.statusDot, activeCount > 0 ? s.statusDotActive : s.statusDotPaused]} />
-                <Text style={s.statusPillText}>
-                  {activeCount > 0 ? `${activeCount} Ativa(s)` : 'Pausadas'}
+                <Text style={s.metricValue}>
+                  {activeCount > 0 ? `${activeCount} ativa(s)` : 'Pausadas'}
                 </Text>
               </View>
             </View>
-
-            <Text style={s.heroTitle}>Campanhas Promocionais</Text>
-            <Text style={s.heroSubtitle}>
-              Banners visualmente impactantes na página inicial e preços especiais automáticos no carrinho.
-            </Text>
-
-            {/* Quick Metrics Bar */}
-            <View style={s.metricsRow}>
-              <View style={s.metricItem}>
-                <Text style={s.metricLabel}>Campanhas</Text>
-                <Text style={s.metricValue}>2</Text>
-              </View>
-              <View style={s.metricDivider} />
-              <View style={s.metricItem}>
-                <Text style={s.metricLabel}>Itens em Oferta</Text>
-                <Text style={[s.metricValue, { color: '#FCD34D' }]}>
-                  {superPromo.isActive ? 'Todas Batatas' : promoProducts.length}
-                </Text>
-              </View>
-              <View style={s.metricDivider} />
-              <View style={s.metricItem}>
-                <Text style={s.metricLabel}>Impacto Estimado</Text>
-                <Text style={[s.metricValue, { color: '#34D399' }]}>+35%</Text>
-              </View>
+            <View style={s.metricDivider} />
+            <View style={s.metricItem}>
+              <Text style={s.metricLabel}>Campanhas</Text>
+              <Text style={s.metricValue}>2</Text>
             </View>
-          </LinearGradient>
+            <View style={s.metricDivider} />
+            <View style={s.metricItem}>
+              <Text style={s.metricLabel}>Itens em oferta</Text>
+              <Text style={s.metricValue} numberOfLines={1}>
+                {superPromo.isActive ? 'Todas batatas' : promoProducts.length}
+              </Text>
+            </View>
+          </View>
 
           {/* ─────────────────────────────────────────────────────────────
               CARD 1: SUPER PROMOÇÃO (iFood High-Impact Banner Card)
@@ -313,7 +291,7 @@ export default function AdminPromocoes() {
                 <Image source={superPromoImgSrc} style={s.bannerImage} resizeMode="cover" />
               ) : (
                 <LinearGradient colors={['#C1440E', '#E3A008']} style={s.placeholderBanner}>
-                  <Ionicons name="flash" size={32} color="#FEF3C7" />
+                  <Ionicons name="flash" size={22} color="#FEF3C7" />
                   <Text style={s.placeholderTitle}>Banner da Super Promoção</Text>
                   <Text style={s.placeholderSub}>Toque em Configurar para adicionar imagem</Text>
                 </LinearGradient>
@@ -354,14 +332,6 @@ export default function AdminPromocoes() {
             <View style={s.cardContent}>
               <View style={s.cardTitleRow}>
                 <View style={{ flex: 1 }}>
-                  <View style={s.typeBadgeRow}>
-                    <View style={s.badgeMassa}>
-                      <Text style={s.badgeMassaText}>CAMPANHA EM MASSA</Text>
-                    </View>
-                    <View style={s.badgePrecoFixo}>
-                      <Text style={s.badgePrecoFixoText}>PREÇO FIXO</Text>
-                    </View>
-                  </View>
                   <Text style={s.campaignTitle}>Super Promoção de Batatas</Text>
                 </View>
                 <Switch
@@ -378,10 +348,6 @@ export default function AdminPromocoes() {
 
               {/* Validity Chips */}
               <View style={s.chipsRow}>
-                <View style={s.chip}>
-                  <Ionicons name="fast-food-outline" size={12} color="#6B7280" />
-                  <Text style={s.chipText}>Todas as Batatas</Text>
-                </View>
                 <View style={s.chip}>
                   <Ionicons name="pricetag-outline" size={12} color="#D97706" />
                   <Text style={s.chipText}>R$ {Number(superPromo.price).toFixed(2)} / un</Text>
@@ -406,14 +372,14 @@ export default function AdminPromocoes() {
           {/* ─────────────────────────────────────────────────────────────
               CARD 2: PROMOÇÃO DE ITENS ESPECÍFICOS
           ─────────────────────────────────────────────────────────────── */}
-          <View style={[s.campaignCard, { marginTop: 20 }]}>
+          <View style={[s.campaignCard, { marginTop: 12 }]}>
             {/* Visual Banner Preview */}
             <View style={s.bannerContainer}>
               {itemPromoImgSrc ? (
                 <Image source={itemPromoImgSrc} style={s.bannerImage} resizeMode="cover" />
               ) : (
                 <LinearGradient colors={['#1E40AF', '#3B82F6']} style={s.placeholderBanner}>
-                  <Ionicons name="pricetags" size={32} color="#DBEAFE" />
+                  <Ionicons name="pricetags" size={22} color="#DBEAFE" />
                   <Text style={s.placeholderTitle}>Banner de Ofertas Selecionadas</Text>
                   <Text style={s.placeholderSub}>Toque em Gerenciar para personalizar</Text>
                 </LinearGradient>
@@ -454,14 +420,6 @@ export default function AdminPromocoes() {
             <View style={s.cardContent}>
               <View style={s.cardTitleRow}>
                 <View style={{ flex: 1 }}>
-                  <View style={s.typeBadgeRow}>
-                    <View style={s.badgeItem}>
-                      <Text style={s.badgeItemText}>DESCONTO INDIVIDUAL</Text>
-                    </View>
-                    <View style={s.badgePrecoFixo}>
-                      <Text style={s.badgePrecoFixoText}>PRATOS SELECIONADOS</Text>
-                    </View>
-                  </View>
                   <Text style={s.campaignTitle}>Promoção de Itens Específicos</Text>
                 </View>
                 <Switch
@@ -514,7 +472,7 @@ export default function AdminPromocoes() {
               <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={20} color="#FFF" />
+                <Ionicons name="cloud-upload-outline" size={18} color="#FFF" />
                 <Text style={s.masterSaveBtnText}>Sincronizar Todas as Configurações</Text>
               </>
             )}
@@ -544,7 +502,7 @@ export default function AdminPromocoes() {
             </Pressable>
           </View>
 
-          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 24 }}>
             {/* Status Switch */}
             <View style={s.modalSwitchRow}>
               <View>
@@ -700,7 +658,7 @@ export default function AdminPromocoes() {
             </Pressable>
           </View>
 
-          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 24 }}>
             {/* Status Switch */}
             <View style={s.modalSwitchRow}>
               <View>
@@ -882,20 +840,19 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    paddingTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E7EB',
     gap: 8,
   },
-  backBtn: { padding: 6, borderRadius: 10 },
-  headerTitle: { fontSize: 17, fontWeight: '900', color: '#111827' },
+  backBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '900', color: '#111827' },
   headerSub: { fontSize: 11, color: '#6B7280', fontWeight: '600' },
-  refreshBtn: { padding: 6, borderRadius: 10, backgroundColor: '#FEF3C7' },
+  refreshBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FEF3C7' },
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  scrollContent: { padding: 16, paddingBottom: 40 },
+  scrollContent: { padding: 12, paddingBottom: 24 },
 
   // Hero Card
   heroCard: {
@@ -946,32 +903,31 @@ const s = StyleSheet.create({
   metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 16,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    backgroundColor: '#FFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginBottom: 12,
   },
-  metricItem: { flex: 1, alignItems: 'center' },
-  metricLabel: { fontSize: 10, color: '#9CA3AF', fontWeight: '700' },
-  metricValue: { fontSize: 16, fontWeight: '900', color: '#FFF', marginTop: 2 },
-  metricDivider: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.1)' },
+  metricItem: { flex: 1, paddingHorizontal: 4 },
+  metricStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  metricLabel: { fontSize: 11, color: '#6B7280', fontWeight: '700' },
+  metricValue: { fontSize: 15, fontWeight: '900', color: '#111827', marginTop: 2 },
+  metricDivider: { width: 1, height: 28, backgroundColor: '#E5E7EB' },
 
   // Campaign High-Impact Card
   campaignCard: {
     backgroundColor: '#FFF',
-    borderRadius: 24,
+    borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
   },
   bannerContainer: {
     width: '100%',
-    height: 140,
+    height: 112,
     position: 'relative',
     backgroundColor: '#1F2937',
   },
@@ -983,14 +939,14 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     padding: 12,
   },
-  placeholderTitle: { color: '#FFF', fontWeight: '900', fontSize: 15, marginTop: 4 },
+  placeholderTitle: { color: '#FFF', fontWeight: '900', fontSize: 14, marginTop: 2 },
   placeholderSub: { color: 'rgba(255,255,255,0.8)', fontSize: 11, marginTop: 2 },
   bannerOverlay: { position: 'absolute', inset: 0 },
   bannerTopRow: {
     position: 'absolute',
-    top: 10,
-    left: 12,
-    right: 12,
+    top: 8,
+    left: 10,
+    right: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1006,7 +962,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },
-  bannerBadgeText: { fontSize: 9, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
+  bannerBadgeText: { fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
   bannerStatusChip: {
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -1014,19 +970,19 @@ const s = StyleSheet.create({
   },
   chipActive: { backgroundColor: 'rgba(16, 185, 129, 0.9)' },
   chipInactive: { backgroundColor: 'rgba(55, 65, 81, 0.85)' },
-  bannerStatusChipText: { fontSize: 9, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
+  bannerStatusChipText: { fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
 
   bannerBottomRow: {
     position: 'absolute',
-    bottom: 10,
-    left: 12,
-    right: 12,
+    bottom: 8,
+    left: 10,
+    right: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
   },
-  bannerBottomLabel: { fontSize: 10, color: '#FCD34D', fontWeight: '700' },
-  bannerBottomPrice: { fontSize: 18, fontWeight: '900', color: '#FFF' },
+  bannerBottomLabel: { fontSize: 11, color: '#FCD34D', fontWeight: '700' },
+  bannerBottomPrice: { fontSize: 16, fontWeight: '900', color: '#FFF' },
   bannerPillScope: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 8,
@@ -1035,21 +991,21 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.15)',
   },
-  bannerPillScopeText: { fontSize: 10, fontWeight: '800', color: '#FFF' },
+  bannerPillScopeText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
 
-  cardContent: { padding: 16 },
-  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 },
+  cardContent: { padding: 12 },
+  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 },
   typeBadgeRow: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   badgeMassa: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  badgeMassaText: { fontSize: 9, fontWeight: '900', color: '#92400E' },
+  badgeMassaText: { fontSize: 11, fontWeight: '900', color: '#92400E' },
   badgeItem: { backgroundColor: '#DBEAFE', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  badgeItemText: { fontSize: 9, fontWeight: '900', color: '#1E40AF' },
+  badgeItemText: { fontSize: 11, fontWeight: '900', color: '#1E40AF' },
   badgePrecoFixo: { backgroundColor: '#F3F4F6', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  badgePrecoFixoText: { fontSize: 9, fontWeight: '800', color: '#6B7280' },
-  campaignTitle: { fontSize: 16, fontWeight: '900', color: '#111827' },
-  campaignDesc: { fontSize: 12, color: '#6B7280', lineHeight: 17, marginBottom: 12 },
+  badgePrecoFixoText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
+  campaignTitle: { fontSize: 15, fontWeight: '900', color: '#111827' },
+  campaignDesc: { fontSize: 12, color: '#6B7280', lineHeight: 17, marginBottom: 8 },
 
-  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
+  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1067,8 +1023,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 14,
-    height: 44,
+    borderRadius: 10,
+    height: 40,
   },
   configBtnBlue: {
     backgroundColor: '#2563EB',
@@ -1076,8 +1032,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 14,
-    height: 44,
+    borderRadius: 10,
+    height: 40,
   },
   configBtnText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
 
@@ -1087,43 +1043,44 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 18,
-    height: 52,
-    marginTop: 24,
+    borderRadius: 12,
+    height: 44,
+    marginTop: 16,
   },
   masterSaveBtnText: { color: '#FFF', fontWeight: '900', fontSize: 14 },
 
   // Modais
   sheet: {
     backgroundColor: '#FFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: '#FFF' },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#111827' },
+  modalTitle: { fontSize: 17, fontWeight: '900', color: '#111827' },
   modalSubtitle: { fontSize: 12, color: '#6B7280', marginTop: 1 },
-  modalCloseBtn: { padding: 6, borderRadius: 20, backgroundColor: '#F3F4F6' },
-  modalBody: { flex: 1, padding: 20 },
+  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: '#F3F4F6' },
+  modalBody: { flex: 1, padding: 14 },
 
   modalSwitchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: '#F9FAFB',
-    padding: 14,
-    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   modalSwitchTitle: { fontSize: 14, fontWeight: '800', color: '#111827' },
   modalSwitchDesc: { fontSize: 11, color: '#6B7280', marginTop: 1 },
@@ -1140,36 +1097,37 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#E5E7EB',
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    height: 56,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 48,
   },
   priceCurrency: { fontSize: 18, fontWeight: '900', color: '#9CA3AF', marginRight: 8 },
-  priceTextInput: { flex: 1, fontSize: 20, fontWeight: '900', color: '#111827' },
+  priceTextInput: { flex: 1, fontSize: 18, fontWeight: '900', color: '#111827' },
 
   quickChipsRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   quickChipsLabel: { fontSize: 11, color: '#9CA3AF', fontWeight: '700' },
   quickChipBtn: {
     backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    minHeight: 32,
+    justifyContent: 'center',
     borderRadius: 8,
   },
   quickChipBtnText: { fontSize: 11, fontWeight: '800', color: '#374151' },
 
   tabSelectorRow: { flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 12, padding: 3, marginBottom: 12 },
-  tabSelectorBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 10 },
-  tabSelectorBtnActive: { backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
+  tabSelectorBtn: { flex: 1, minHeight: 36, justifyContent: 'center', alignItems: 'center', borderRadius: 10 },
+  tabSelectorBtnActive: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E5E7EB' },
   tabSelectorText: { fontSize: 12, fontWeight: '800', color: '#6B7280' },
   tabSelectorTextActive: { color: '#111827' },
 
   modalThumbsScroll: { flexDirection: 'row', paddingVertical: 4 },
   thumbItem: {
-    width: 90,
-    height: 85,
-    borderRadius: 14,
+    width: 84,
+    height: 80,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: '#E5E7EB',
     alignItems: 'center',
@@ -1180,23 +1138,23 @@ const s = StyleSheet.create({
   },
   thumbItemSelected: { borderColor: '#D97706', backgroundColor: '#FFF' },
   thumbItemImg: { width: '100%', height: 48, borderRadius: 8 },
-  thumbItemText: { fontSize: 9, fontWeight: '700', color: '#4B5563', marginTop: 4, textAlign: 'center' },
+  thumbItemText: { fontSize: 11, fontWeight: '700', color: '#4B5563', marginTop: 4, textAlign: 'center' },
 
   urlTextInput: {
     backgroundColor: '#FFF',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    height: 48,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 42,
     fontSize: 13,
     color: '#111827',
   },
 
   modalPreviewBox: {
     width: '100%',
-    height: 120,
-    borderRadius: 16,
+    height: 110,
+    borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#F3F4F6',
     borderWidth: 1,
@@ -1210,13 +1168,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 14,
     marginBottom: 8,
   },
   catPillsRow: { flexDirection: 'row', gap: 4 },
-  catPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: '#F3F4F6' },
+  catPill: { paddingHorizontal: 8, minHeight: 30, justifyContent: 'center', borderRadius: 8, backgroundColor: '#F3F4F6' },
   catPillActive: { backgroundColor: '#2563EB' },
-  catPillText: { fontSize: 10, fontWeight: '800', color: '#6B7280' },
+  catPillText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
   catPillTextActive: { color: '#FFF' },
 
   searchWrap: {
@@ -1231,16 +1189,17 @@ const s = StyleSheet.create({
   },
   searchTextInput: { flex: 1, fontSize: 12, color: '#111827', fontWeight: '600' },
 
-  productsList: { gap: 8 },
+  productsList: { gap: 6 },
   productItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FFF',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 16,
-    padding: 12,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   productItemRowSelected: { borderColor: '#2563EB', backgroundColor: '#EFF6FF' },
   productItemLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -1258,7 +1217,7 @@ const s = StyleSheet.create({
   prodPriceOrig: { fontSize: 11, color: '#9CA3AF', fontWeight: '600', marginTop: 1 },
 
   promoInputWrap: { alignItems: 'flex-end', marginLeft: 8 },
-  promoInputLabel: { fontSize: 9, fontWeight: '800', color: '#6B7280', marginBottom: 2 },
+  promoInputLabel: { fontSize: 11, fontWeight: '800', color: '#6B7280', marginBottom: 2 },
   promoTextInput: {
     width: 76,
     height: 36,
@@ -1274,7 +1233,7 @@ const s = StyleSheet.create({
 
   modalFooter: {
     flexDirection: 'row',
-    padding: 16,
+    padding: 12,
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
     gap: 10,
@@ -1282,8 +1241,8 @@ const s = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: 14,
+    height: 44,
+    borderRadius: 12,
     borderWidth: 1.5,
     borderColor: '#E5E7EB',
     alignItems: 'center',
@@ -1292,8 +1251,8 @@ const s = StyleSheet.create({
   modalCancelText: { fontSize: 13, fontWeight: '800', color: '#6B7280' },
   modalSaveBtn: {
     flex: 2,
-    height: 48,
-    borderRadius: 14,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: '#D97706',
     alignItems: 'center',
     justifyContent: 'center',

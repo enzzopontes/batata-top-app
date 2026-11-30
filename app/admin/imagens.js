@@ -605,8 +605,7 @@ export default function AdminImagens() {
           <Ionicons name="chevron-back" size={24} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>Galeria de Mídia</Text>
-          <Text style={s.headerSub}>Biblioteca central de imagens e banners</Text>
+          <Text style={s.headerTitle} numberOfLines={1}>Galeria de Mídia</Text>
         </View>
         <Pressable onPress={loadImages} style={s.refreshBtn} hitSlop={10} disabled={refreshing}>
           {refreshing ? (
@@ -621,13 +620,8 @@ export default function AdminImagens() {
         {/* Upload Card (iFood Media Standard) */}
         <View style={s.uploadCard}>
           <View style={s.uploadCardHeader}>
-            <View style={s.uploadIconBadge}>
-              <Ionicons name="cloud-upload-outline" size={20} color={COLORS.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.uploadCardTitle}>Enviar nova imagem</Text>
-              <Text style={s.uploadCardSub}>Selecione a categoria de destino</Text>
-            </View>
+            <Text style={s.uploadCardTitle}>Enviar nova imagem</Text>
+            <Text style={s.uploadCardSub}>· escolha a categoria</Text>
           </View>
 
           {/* Categoria do Upload */}
@@ -666,7 +660,7 @@ export default function AdminImagens() {
               </View>
             ) : (
               <>
-                <Ionicons name="images-outline" size={20} color={COLORS.white} />
+                <Ionicons name="images-outline" size={18} color={COLORS.white} />
                 <Text style={s.uploadActionBtnText}>Escolher imagem da Galeria</Text>
               </>
             )}
@@ -720,7 +714,7 @@ export default function AdminImagens() {
           ) : filteredImages.length === 0 ? (
           <View style={s.empty}>
             <View style={s.emptyIconContainer}>
-              <Ionicons name="images-outline" size={40} color={COLORS.textMuted} />
+              <Ionicons name="images-outline" size={28} color={COLORS.textMuted} />
             </View>
             <Text style={s.emptyTitle}>Nenhuma imagem encontrada</Text>
             <Text style={s.emptyText}>
@@ -760,7 +754,7 @@ export default function AdminImagens() {
                         <Text style={s.categoryTagText} numberOfLines={1}>
                           {categoryMeta.label}
                         </Text>
-                        <Ionicons name="pencil" size={9} color={COLORS.white} />
+                        <Ionicons name="pencil" size={11} color={COLORS.white} />
                       </Pressable>
                     </View>
 
@@ -1003,36 +997,30 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING[4],
-    paddingBottom: 14,
-    paddingTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
-    gap: SPACING[3],
+    gap: SPACING[2],
   },
-  backBtn: { padding: SPACING[1] },
+  backBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
   headerSub: { fontSize: 11, color: COLORS.textSecondary, marginTop: 1 },
-  refreshBtn: { padding: 6 },
+  refreshBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 
-  scrollContent: { padding: SPACING[4], paddingBottom: SPACING[10] },
+  scrollContent: { padding: 12, paddingBottom: 24 },
 
   // Upload Card
   uploadCard: {
     backgroundColor: COLORS.white,
-    borderRadius: RADIUS['2xl'],
-    padding: SPACING[4],
+    borderRadius: RADIUS.lg,
+    padding: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
-    marginBottom: SPACING[4],
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-    gap: 14,
+    marginBottom: 12,
+    gap: 10,
   },
-  uploadCardHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING[3] },
+  uploadCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   uploadIconBadge: {
     width: 40,
     height: 40,
@@ -1041,15 +1029,15 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  uploadCardTitle: { fontSize: 15, fontWeight: '800', color: COLORS.text },
-  uploadCardSub: { fontSize: 11, color: COLORS.textSecondary, marginTop: 1 },
-  uploadCategoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING[2] },
+  uploadCardTitle: { fontSize: 14, fontWeight: '800', color: COLORS.text },
+  uploadCardSub: { fontSize: 12, color: COLORS.textSecondary },
+  uploadCategoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   uploadCatBtn: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: 44,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
+    minHeight: 38,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
     borderColor: COLORS.border,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1067,24 +1055,19 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   uploadActionBtn: {
-    minHeight: 46,
-    borderRadius: 14,
+    minHeight: 40,
+    borderRadius: 10,
     backgroundColor: COLORS.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING[2],
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
   },
   uploadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING[2] },
   uploadActionBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.white },
 
   // Filter Section
-  filterSection: { marginBottom: SPACING[4], gap: 10 },
+  filterSection: { marginBottom: 12, gap: 8 },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1105,8 +1088,8 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 10,
-    paddingHorizontal: SPACING[3],
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    minHeight: 34,
     gap: 6,
   },
   categoryPillActive: { backgroundColor: COLORS.text, borderColor: COLORS.text },
@@ -1119,16 +1102,16 @@ const s = StyleSheet.create({
     paddingVertical: 1,
   },
   countBadgeActive: { backgroundColor: COLORS.textSecondary },
-  countBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.textSecondary },
+  countBadgeText: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary },
   countBadgeTextActive: { color: COLORS.white },
 
   // Grid
-  centerLoading: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 10 },
+  centerLoading: { alignItems: 'center', justifyContent: 'center', paddingVertical: 24, gap: 8 },
   loadingText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
-  empty: { alignItems: 'center', paddingVertical: 60, gap: SPACING[2] },
+  empty: { alignItems: 'center', paddingVertical: 24, gap: 6 },
   emptyIconContainer: {
-    width: 64,
-    height: 64,
+    width: 44,
+    height: 44,
     borderRadius: RADIUS.full,
     backgroundColor: COLORS.grayLight,
     alignItems: 'center',
@@ -1138,21 +1121,16 @@ const s = StyleSheet.create({
   emptyTitle: { fontSize: 14, fontWeight: '800', color: COLORS.text },
   emptyText: { color: COLORS.textMuted, fontWeight: '500', fontSize: 12, textAlign: 'center' },
 
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING[3] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' },
   imgCard: {
-    width: '48%',
+    width: '48.5%',
     backgroundColor: COLORS.white,
-    borderRadius: 18,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
   },
-  imageWrapper: { width: '100%', height: 120, position: 'relative', backgroundColor: COLORS.grayLight },
+  imageWrapper: { width: '100%', height: 110, position: 'relative', backgroundColor: COLORS.grayLight },
   gridImage: { width: '100%', height: '100%' },
   overlayBadges: {
     position: 'absolute',
@@ -1173,7 +1151,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   categoryTagText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '800',
     color: COLORS.white,
     textTransform: 'uppercase',
@@ -1198,18 +1176,18 @@ const s = StyleSheet.create({
   formatBadgeWebp: {
     backgroundColor: 'rgba(5,150,105,0.9)',
   },
-  formatBadgeText: { fontSize: 8, fontWeight: '800', color: COLORS.white, letterSpacing: 0.3 },
+  formatBadgeText: { fontSize: 10, fontWeight: '800', color: COLORS.white, letterSpacing: 0.3 },
   dimensionBadge: {
     backgroundColor: 'rgba(0,0,0,0.7)',
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 6,
   },
-  dimensionBadgeText: { fontSize: 8, fontWeight: '700', color: COLORS.white },
+  dimensionBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
 
-  imgCardBody: { padding: 10, gap: SPACING[1] },
-  imgName: { fontSize: 11, fontWeight: '700', color: COLORS.text },
-  imgDate: { fontSize: 9, fontWeight: '500', color: COLORS.textMuted },
+  imgCardBody: { padding: 8, gap: 2 },
+  imgName: { fontSize: 12, fontWeight: '700', color: COLORS.text },
+  imgDate: { fontSize: 11, fontWeight: '500', color: COLORS.textMuted },
   imgCardActions: { flexDirection: 'row', gap: 6, marginTop: SPACING[1] },
   actionBtn: {
     flex: 1,
@@ -1222,7 +1200,7 @@ const s = StyleSheet.create({
     gap: SPACING[1],
   },
   actionBtnCopied: { backgroundColor: '#ECFDF5' },
-  actionBtnText: { fontSize: 10, fontWeight: '700', color: COLORS.textSecondary },
+  actionBtnText: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary },
   actionBtnTextCopied: { color: COLORS.success },
   deleteBtn: {
     minWidth: 36,
@@ -1239,36 +1217,31 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: SPACING[5],
+    paddingHorizontal: SPACING[4],
   },
   modalContent: {
     width: '100%',
     maxWidth: 380,
     maxHeight: '85%',
     backgroundColor: COLORS.white,
-    borderRadius: 24,
-    padding: SPACING[5],
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 8,
+    borderRadius: 16,
+    padding: 14,
   },
   modalScrollContent: {
-    gap: SPACING[4],
+    gap: 12,
   },
   modalHeader: { flexDirection: 'row', gap: SPACING[3], alignItems: 'flex-start' },
   modalAlertIcon: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: RADIUS.lg,
     backgroundColor: '#FEE2E2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalEditIcon: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.warningBg,
     alignItems: 'center',
@@ -1281,24 +1254,24 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     backgroundColor: COLORS.backgroundElevated,
-    borderRadius: 14,
-    padding: 10,
+    borderRadius: 10,
+    padding: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   modalThumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: COLORS.grayBorder },
   modalFileName: { fontSize: 11, fontWeight: '700', color: COLORS.text },
-  modalCategoryText: { fontSize: 10, color: COLORS.textSecondary, marginTop: 2 },
-  categoryOptionsList: { gap: SPACING[2] },
+  modalCategoryText: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
+  categoryOptionsList: { gap: 6 },
   categoryOptionItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
+    minHeight: 42,
     gap: 10,
     paddingHorizontal: SPACING[3],
-    paddingVertical: 10,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
+    paddingVertical: 6,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.white,
   },
@@ -1323,7 +1296,7 @@ const s = StyleSheet.create({
   modalActionRow: { flexDirection: 'row', gap: 10, marginTop: SPACING[1] },
   modalCancelBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 40,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -1334,7 +1307,7 @@ const s = StyleSheet.create({
   modalCancelText: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary },
   modalConfirmBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 40,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.error,
     flexDirection: 'row',

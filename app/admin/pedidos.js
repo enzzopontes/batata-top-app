@@ -487,18 +487,10 @@ export default function AdminPedidos() {
           </Pressable>
 
           <View style={s.headerBrandContainer}>
-            <View style={s.brandLogoBadge}>
-              <Ionicons name="receipt" size={18} color="#FFF" />
-            </View>
-            <View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={s.headerTitle}>Gestor de Pedidos</Text>
-                <View style={s.onlineBadge}>
-                  <View style={s.onlineDot} />
-                  <Text style={s.onlineText}>AO VIVO</Text>
-                </View>
-              </View>
-              <Text style={s.headerSubtitle}>Batata Top Delivery & Balcão</Text>
+            <Text style={s.headerTitle} numberOfLines={1}>Pedidos</Text>
+            <View style={s.onlineBadge}>
+              <View style={s.onlineDot} />
+              <Text style={s.onlineText}>AO VIVO</Text>
             </View>
           </View>
 
@@ -525,7 +517,7 @@ export default function AdminPedidos() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.permBannerTitle}>Notificações Sonoras Desativadas</Text>
-              <Text style={s.permBannerSub}>Ative para ouvir o alarme instantâneo a cada novo pedido</Text>
+              <Text style={s.permBannerSub}>Ative para ouvir o alarme de novo pedido</Text>
             </View>
           </View>
           <Pressable style={s.permBannerBtn} onPress={requestNotificationPermission}>
@@ -549,8 +541,8 @@ export default function AdminPedidos() {
             </View>
             <Text style={s.trackingSub}>
               {trackingState.isRunning
-                ? 'Localização ativa • Atualização em tempo real'
-                : 'Inativo • Acione antes de iniciar as entregas'}
+                ? 'Localização ativa'
+                : 'Ligue antes das entregas'}
             </Text>
           </View>
         </View>
@@ -658,11 +650,8 @@ export default function AdminPedidos() {
           {filtered.length === 0 ? (
             !(loadError && orders.length === 0) && (
               <View style={s.empty}>
-                <View style={s.emptyIconCircle}>
-                  <Ionicons name="receipt-outline" size={44} color="#CBD5E1" />
-                </View>
-                <Text style={s.emptyTitle}>Nenhum pedido encontrado</Text>
-                <Text style={s.emptySub}>Aguardando novos pedidos entrarem na fila de preparo.</Text>
+                <Ionicons name="receipt-outline" size={32} color="#A8A29E" />
+                <Text style={s.emptyTitle}>Nenhum pedido aqui</Text>
               </View>
             )
           ) : (
@@ -912,8 +901,8 @@ function ActionBtn({ label, icon, color, outline, loading, onPress }) {
       style={[
         s.actionBtn,
         outline
-          ? { borderColor: color, borderWidth: 1.5, backgroundColor: '#FFF' }
-          : { backgroundColor: color }
+          ? { borderColor: color, borderWidth: 1, backgroundColor: '#FFF' }
+          : { backgroundColor: color, flex: 1 }
       ]}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1033,12 +1022,12 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
             </View>
           </View>
 
-          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 50 }}>
+          <ScrollView style={s.modalBody} contentContainerStyle={{ paddingBottom: 24 }}>
             {/* Ações Rápidas no Modal */}
             <View style={s.modalQuickActions}>
               <Pressable style={s.whatsappBtn} onPress={handleWhatsApp}>
                 <Ionicons name="logo-whatsapp" size={18} color="#FFF" />
-                <Text style={s.whatsappBtnText}>Conversar no WhatsApp</Text>
+                <Text style={s.whatsappBtnText}>WhatsApp</Text>
               </Pressable>
 
               <Pressable
@@ -1049,7 +1038,7 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                 }}
               >
                 <Ionicons name="receipt-outline" size={18} color={COLORS.primaryDark} />
-                <Text style={s.receiptBtnLargeText}>Ver Comanda / Imprimir</Text>
+                <Text style={s.receiptBtnLargeText}>Comanda</Text>
               </Pressable>
             </View>
 
@@ -1333,8 +1322,8 @@ const s = StyleSheet.create({
 
   header: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
   },
@@ -1344,9 +1333,9 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1354,9 +1343,10 @@ const s = StyleSheet.create({
   headerBrandContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 8,
+    minWidth: 0,
   },
   brandLogoBadge: {
     width: 38,
@@ -1367,7 +1357,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
+    flexShrink: 1,
     fontWeight: '800',
     color: COLORS.textMain,
   },
@@ -1387,7 +1378,7 @@ const s = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   onlineText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '800',
     color: '#059669',
   },
@@ -1397,9 +1388,9 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   refreshBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1407,25 +1398,25 @@ const s = StyleSheet.create({
 
   // Filtros
   filterBar: {
-    maxHeight: 72,
+    maxHeight: 56,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
   },
   filterContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 6,
     flexDirection: 'row',
     alignItems: 'center',
   },
   filterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
+    gap: 6,
+    paddingHorizontal: 10,
+    minHeight: 36,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: '#FFF',
@@ -1449,7 +1440,7 @@ const s = StyleSheet.create({
 
   // Lista
   list: { flex: 1 },
-  listContent: { padding: 14, gap: 12, paddingBottom: 40 },
+  listContent: { padding: 12, gap: 8, paddingBottom: 24 },
   loadErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1458,9 +1449,9 @@ const s = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   loadErrorText: {
     flex: 1,
@@ -1471,7 +1462,7 @@ const s = StyleSheet.create({
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   loadingText: { color: COLORS.textMuted, fontWeight: '600', fontSize: 13 },
-  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 8 },
+  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 28, gap: 6 },
   emptyIconCircle: {
     width: 80,
     height: 80,
@@ -1481,76 +1472,70 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 6,
   },
-  emptyTitle: { color: COLORS.textMain, fontSize: 16, fontWeight: '800' },
+  emptyTitle: { color: COLORS.textMuted, fontSize: 14, fontWeight: '700' },
   emptySub: { color: COLORS.textSub, fontSize: 13, textAlign: 'center', maxWidth: 260 },
 
   // Cards de Pedido
   card: {
     backgroundColor: '#FFF',
-    borderRadius: 18,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    padding: 14,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 4,
     justifyContent: 'space-between',
-    backgroundColor: '#FAFAFB',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F2F5',
   },
   cardHeaderLeft: { flex: 1, minWidth: 0, paddingRight: 8 },
-  cardHeaderRight: { alignItems: 'flex-end', gap: 6 },
-  cardHeaderTools: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cardHeaderRight: { alignItems: 'flex-end', gap: 2 },
+  cardHeaderTools: { flexDirection: 'row', alignItems: 'center', gap: 2, marginRight: -6 },
   receiptQuickBtn: {
-    padding: 6,
-    backgroundColor: COLORS.primaryLight,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 8,
   },
-  deleteBtn: { padding: 6 },
+  deleteBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
 
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, flexWrap: 'wrap' },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4, flexWrap: 'wrap' },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
-  statusBadgeText: { fontSize: 10, fontWeight: '800' },
+  statusBadgeText: { fontSize: 11, fontWeight: '800' },
   typeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
     borderWidth: 1,
   },
-  typeBadgeText: { fontSize: 9, fontWeight: '800' },
+  typeBadgeText: { fontSize: 11, fontWeight: '800' },
 
-  orderNum: { fontSize: 16, fontWeight: '800', color: COLORS.textMain },
-  orderTime: { fontSize: 11, color: COLORS.textMuted, fontWeight: '600', marginTop: 2 },
+  orderNum: { fontSize: 15, fontWeight: '800', color: COLORS.textMain },
+  orderTime: { fontSize: 12, color: COLORS.textMuted, fontWeight: '600', marginTop: 2 },
   customerNameText: { color: COLORS.textMain, fontWeight: '700' },
-  cardTotal: { fontSize: 16, fontWeight: '900', color: COLORS.textMain },
+  cardTotal: { fontSize: 15, fontWeight: '900', color: COLORS.textMain },
 
   // Card Body
-  cardBody: { padding: 14, gap: 10 },
+  cardBody: { paddingHorizontal: 12, paddingBottom: 10, gap: 8 },
   itemListContainer: {
-    backgroundColor: '#F8F9FA',
-    borderRadius: 12,
-    padding: 10,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: '#ECEFF2',
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
+    paddingTop: 8,
+    gap: 4,
   },
   itemShortRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   qtyBadgeSmall: {
@@ -1560,7 +1545,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   itemShortQty: { fontSize: 11, fontWeight: '800', color: COLORS.primaryDark },
-  itemShortName: { fontSize: 13, fontWeight: '700', color: COLORS.textMain, flex: 1 },
+  itemShortName: { fontSize: 14, fontWeight: '700', color: COLORS.textMain, flex: 1 },
   itemShortPasta: { fontSize: 11, color: COLORS.primaryDark, fontWeight: '600' },
 
   addressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -1572,8 +1557,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
     minHeight: 40,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    borderRadius: 8,
     backgroundColor: '#0369A1',
   },
   wazeCompactBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
@@ -1586,36 +1571,35 @@ const s = StyleSheet.create({
     gap: 4,
     borderWidth: 1,
     borderColor: COLORS.border,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
     backgroundColor: '#FFF',
   },
-  metaPillText: { fontSize: 10, fontWeight: '700', color: COLORS.textMuted },
+  metaPillText: { fontSize: 11, fontWeight: '700', color: COLORS.textMuted },
 
   cardActions: {
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
-    paddingTop: 4,
-    flexWrap: 'wrap',
+    paddingHorizontal: 12,
+    paddingBottom: 12,
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    height: 40,
     borderRadius: 10,
   },
-  actionBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
+  actionBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
 
   // Modal de Detalhes
   sheet: {
     backgroundColor: COLORS.bg,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: COLORS.bg },
@@ -1623,19 +1607,25 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    padding: 20,
-    paddingTop: 24,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  modalTitle: { fontSize: 22, fontWeight: '900', color: '#FFF' },
+  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
   modalStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   modalStatus: { color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.95 },
   modalPrintTopBtn: {
-    padding: 8,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.25)',
     borderRadius: 10,
   },
   modalCloseBtn: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.25)',
     borderRadius: 10,
   },
@@ -1644,24 +1634,23 @@ const s = StyleSheet.create({
   modalQuickActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingTop: 12,
   },
   whatsappBtn: {
     flex: 1,
-    minWidth: 160,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     backgroundColor: '#25D366',
-    borderRadius: 12,
-    paddingVertical: 12,
+    borderRadius: 10,
+    height: 40,
   },
   whatsappBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
   receiptBtnLarge: {
-    flexGrow: 1,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1669,9 +1658,9 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     borderWidth: 1,
     borderColor: COLORS.primary,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
   },
   receiptBtnLargeText: { color: COLORS.primaryDark, fontSize: 13, fontWeight: '800' },
 
@@ -1679,9 +1668,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 16,
-    paddingTop: 22,
-    paddingBottom: 8,
+    paddingHorizontal: 12,
+    paddingTop: 14,
+    paddingBottom: 6,
   },
   sectionLabelText: {
     fontSize: 11,
@@ -1694,33 +1683,33 @@ const s = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F5F6F8',
   },
   infoIcon: {
-    width: 36,
-    height: 36,
+    width: 32,
+    height: 32,
     backgroundColor: '#F8F9FA',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoLabel: { fontSize: 10, fontWeight: '700', color: COLORS.textSub, textTransform: 'uppercase' },
+  infoLabel: { fontSize: 11, fontWeight: '700', color: COLORS.textSub, textTransform: 'uppercase' },
   infoValue: { fontSize: 14, fontWeight: '700', color: COLORS.textMain, marginTop: 2 },
   modalWazeContainer: {
     backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F5F6F8',
   },
   modalWazeBtn: {
-    minHeight: 44,
-    borderRadius: 12,
+    minHeight: 40,
+    borderRadius: 10,
     backgroundColor: '#0369A1',
     flexDirection: 'row',
     alignItems: 'center',
@@ -1730,9 +1719,9 @@ const s = StyleSheet.create({
   modalWazeBtnText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
 
   itemsCardContainer: {
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     backgroundColor: '#FFF',
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
     overflow: 'hidden',
@@ -1741,16 +1730,16 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   itemRowBorder: {
     borderBottomWidth: 1,
     borderBottomColor: '#F5F6F8',
   },
   itemQtyBadge: {
-    width: 34,
-    height: 34,
+    width: 30,
+    height: 30,
     backgroundColor: COLORS.primaryLight,
     borderRadius: 8,
     alignItems: 'center',
@@ -1758,25 +1747,25 @@ const s = StyleSheet.create({
   },
   itemQty: { fontSize: 12, fontWeight: '800', color: COLORS.primaryDark },
   itemName: { fontSize: 14, fontWeight: '800', color: COLORS.textMain },
-  itemDetail: { fontSize: 11, color: COLORS.textMuted, marginTop: 2, fontWeight: '600' },
-  itemNote: { fontSize: 11, color: COLORS.red, fontStyle: 'italic', marginTop: 2, fontWeight: '500' },
+  itemDetail: { fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontWeight: '600' },
+  itemNote: { fontSize: 12, color: COLORS.red, fontStyle: 'italic', marginTop: 2, fontWeight: '500' },
   itemPrice: { fontSize: 14, fontWeight: '900', color: COLORS.textMain },
 
   notesBox: {
-    marginHorizontal: 16,
-    padding: 14,
+    marginHorizontal: 12,
+    padding: 12,
     backgroundColor: '#FFFBEB',
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#FEF3C7',
   },
   notesText: { fontSize: 13, color: '#92400E', fontWeight: '600', lineHeight: 20 },
 
   totalsBox: {
-    marginHorizontal: 16,
-    padding: 16,
+    marginHorizontal: 12,
+    padding: 12,
     backgroundColor: '#FFF',
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
   },
@@ -1786,17 +1775,17 @@ const s = StyleSheet.create({
   modalTotalDivider: { height: 1, backgroundColor: COLORS.borderLight, marginVertical: 8 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalLabel: { fontSize: 15, fontWeight: '900', color: COLORS.textMain },
-  totalValue: { fontSize: 22, fontWeight: '900', color: COLORS.primary },
+  totalValue: { fontSize: 20, fontWeight: '900', color: COLORS.primary },
 
-  modalActions: { marginHorizontal: 16, marginTop: 20, gap: 10 },
+  modalActions: { marginHorizontal: 12, marginTop: 14, gap: 8 },
   modalActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    height: 48,
-    borderRadius: 14,
-    paddingHorizontal: 20,
+    height: 44,
+    borderRadius: 10,
+    paddingHorizontal: 16,
   },
   modalActionText: { fontSize: 14, fontWeight: '800', color: '#FFF' },
 
@@ -1805,10 +1794,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginHorizontal: 16,
-    marginTop: 14,
-    padding: 14,
-    borderRadius: 14,
+    marginHorizontal: 12,
+    marginTop: 10,
+    height: 40,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#FEE2E2',
     backgroundColor: '#FFF',
@@ -1821,11 +1810,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FFFFFF',
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     marginTop: 8,
-    marginBottom: 6,
-    padding: 12,
-    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
   },
@@ -1839,19 +1828,19 @@ const s = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 6,
   },
-  gpsLiveText: { fontSize: 9, fontWeight: '900', color: '#059669' },
-  trackingSub: { fontSize: 11, color: COLORS.textMuted, marginTop: 2 },
+  gpsLiveText: { fontSize: 11, fontWeight: '900', color: '#059669' },
+  trackingSub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
   trackingBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: COLORS.textMain,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    height: 40,
     borderRadius: 10,
   },
   trackingBtnActive: { backgroundColor: COLORS.red },
-  trackingBtnText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
+  trackingBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
 
   // Permissão Banner
   permBanner: {
@@ -1859,10 +1848,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FEF2F2',
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     marginTop: 8,
-    marginBottom: 4,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#FECACA',
@@ -1877,11 +1866,12 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   permBannerTitle: { fontSize: 12, fontWeight: '800', color: '#991B1B' },
-  permBannerSub: { fontSize: 10, color: '#B91C1C', marginTop: 1 },
+  permBannerSub: { fontSize: 11, color: '#B91C1C', marginTop: 1 },
   permBannerBtn: {
     backgroundColor: '#DC2626',
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    height: 36,
+    justifyContent: 'center',
     borderRadius: 8,
   },
   permBannerBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
@@ -1899,7 +1889,7 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '85%',
-    borderRadius: 18,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   receiptHeader: {
@@ -1921,7 +1911,7 @@ const s = StyleSheet.create({
   },
   receiptDialogTitle: { fontSize: 15, fontWeight: '800', color: COLORS.textMain },
   receiptDialogSub: { fontSize: 11, color: COLORS.textSub, marginTop: 1 },
-  receiptCloseIcon: { padding: 4 },
+  receiptCloseIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 
   receiptPaperScroll: { flexGrow: 0, backgroundColor: '#EFEFEF', padding: 12 },
   receiptPaperContent: { alignItems: 'center' },
@@ -1948,9 +1938,10 @@ const s = StyleSheet.create({
 
   receiptFooter: {
     flexDirection: 'row',
-    padding: 14,
-    gap: 10,
+    padding: 12,
+    gap: 8,
     borderTopWidth: 1,
+
     borderTopColor: COLORS.borderLight,
     backgroundColor: '#FFF',
   },

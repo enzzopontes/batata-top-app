@@ -227,24 +227,18 @@ export default function AdminAdministradores() {
   return (
     <View style={s.container}>
       {/* Header — padrão iFood Partner com paleta Batata Top */}
-      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+      <View style={[s.header, { paddingTop: insets.top + 6 }]}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
         <View style={s.headerTitleContainer}>
-          <View style={s.headerIconBg}>
-            <Ionicons name="shield-checkmark" size={20} color="#C1440E" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={s.headerTitle}>Gestão de Acessos</Text>
-              <View style={s.partnerBadge}>
-                <Text style={s.partnerBadgeText}>Parceiro</Text>
-              </View>
-            </View>
-            <Text style={s.headerSubtitle}>{admins.length} membro(s) cadastrado(s)</Text>
-          </View>
+          <Text style={s.headerTitle} numberOfLines={1}>
+            Acessos <Text style={s.headerSubtitle}>· {admins.length} membro(s)</Text>
+          </Text>
         </View>
+        <Pressable style={s.headerRefreshBtn} onPress={loadAdmins} disabled={loading} hitSlop={6} accessibilityLabel="Atualizar lista">
+          <Ionicons name="refresh" size={20} color="#C1440E" />
+        </Pressable>
       </View>
 
       <ScrollView
@@ -271,16 +265,9 @@ export default function AdminAdministradores() {
         {/* Card: Adicionar Administrador (Apenas Donos) */}
         {isCurrentUserOwner ? (
           <View style={s.sectionCard}>
-            <View style={s.sectionHeaderRow}>
-              <View style={s.sectionIconCircle}>
-                <Ionicons name="person-add" size={16} color="#C1440E" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.sectionTitle}>Convidar Administrador</Text>
-                <Text style={s.sectionDesc}>Conceda privilégios de gestão para a equipe da loja.</Text>
-              </View>
-            </View>
+            <Text style={s.sectionTitle}>Convidar administrador</Text>
 
+            <View style={s.inviteRow}>
             <View style={s.inputContainer}>
               <Ionicons name="mail-outline" size={18} color="#9CA3AF" style={s.inputIcon} />
               <TextInput
@@ -306,17 +293,18 @@ export default function AdminAdministradores() {
               ) : (
                 <>
                   <Ionicons name="key-outline" size={16} color="#FFFFFF" />
-                  <Text style={s.addBtnText}>Conceder Acesso</Text>
+                  <Text style={s.addBtnText}>Conceder</Text>
                 </>
               )}
             </Pressable>
+            </View>
           </View>
         ) : (
           <View style={[s.sectionCard, s.ownerWarningCard]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Ionicons name="ribbon" size={20} color="#D97706" />
+              <Ionicons name="lock-closed-outline" size={16} color="#B45309" />
               <Text style={s.ownerWarningText}>
-                Visualização protegida: apenas proprietários principais podem delegar ou revogar permissões.
+                Só proprietários podem adicionar ou remover acessos.
               </Text>
             </View>
           </View>
@@ -358,26 +346,24 @@ export default function AdminAdministradores() {
           </View>
         ) : loadError ? (
           <View style={s.emptyContainer}>
-            <Ionicons name="alert-circle-outline" size={38} color="#DC2626" />
+            <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
             <Text style={s.emptyTitle}>Erro ao carregar administradores</Text>
-            <Text style={s.emptySub}>
-              Não foi possível carregar a lista. Verifique sua conexão e tente novamente.
-            </Text>
-            <Pressable style={[s.refreshBtn, { marginTop: 12 }]} onPress={loadAdmins}>
+            <Text style={s.emptySub}>Verifique a conexão e tente novamente.</Text>
+            <Pressable style={[s.refreshBtn, { marginTop: 8 }]} onPress={loadAdmins}>
               <Ionicons name="refresh" size={14} color="#C1440E" />
               <Text style={s.refreshBtnText}>Tentar novamente</Text>
             </Pressable>
           </View>
         ) : filteredAdmins.length === 0 ? (
           <View style={s.emptyContainer}>
-            <Ionicons name="shield-outline" size={38} color="#D1D5DB" />
+            <Ionicons name="shield-outline" size={32} color="#A8A29E" />
             <Text style={s.emptyTitle}>
               {searchTerm ? 'Nenhum resultado para a busca' : 'Nenhum administrador encontrado'}
             </Text>
             <Text style={s.emptySub}>
               {searchTerm
                 ? 'Verifique se digitou o e-mail corretamente.'
-                : 'A lista está vazia ou a tabela ainda não possui registros.'}
+                : 'Lista vazia.'}
             </Text>
           </View>
         ) : (
@@ -428,15 +414,10 @@ export default function AdminAdministradores() {
                           <View style={s.activeDot} />
                           <Text style={s.activeBadgeText}>Ativo</Text>
                         </View>
-                      </View>
 
-                      {/* Access Pills standard */}
-                      <View style={s.permissionsRow}>
-                        <View style={s.permChip}>
-                          <Text style={s.permChipText}>
-                            {isOwner ? 'Acesso Total' : 'Operação & Cardápio'}
-                          </Text>
-                        </View>
+                        <Text style={s.permChipText} numberOfLines={1}>
+                          {isOwner ? 'Acesso total' : 'Operação & Cardápio'}
+                        </Text>
                       </View>
                     </View>
 
@@ -481,20 +462,33 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
+    gap: 8,
   },
   backBtn: {
-    padding: 6,
-    marginRight: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerRefreshBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
     flex: 1,
+    minWidth: 0,
   },
   headerIconBg: {
     width: 40,
@@ -505,7 +499,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: '#1A1A1A',
   },
@@ -523,27 +517,27 @@ const s = StyleSheet.create({
     color: '#92400E',
   },
   headerSubtitle: {
-    fontSize: 11,
-    color: '#666666',
-    marginTop: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#6B7280',
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
+    padding: 12,
+    paddingBottom: 24,
   },
 
   // Stats Counters Row
   statsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 10,
   },
   statCard: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     alignItems: 'center',
@@ -553,7 +547,7 @@ const s = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#6B7280',
     letterSpacing: 0.5,
@@ -568,16 +562,17 @@ const s = StyleSheet.create({
   // Section Card
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 18,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.02,
-    shadowRadius: 8,
-    elevation: 1,
+    borderColor: '#ECE7E0',
+  },
+  inviteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -594,7 +589,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '800',
     color: '#1A1A1A',
   },
@@ -606,7 +601,7 @@ const s = StyleSheet.create({
   ownerWarningCard: {
     backgroundColor: '#FFFBEB',
     borderColor: '#FDE68A',
-    padding: 14,
+    paddingVertical: 10,
   },
   ownerWarningText: {
     fontSize: 12,
@@ -616,37 +611,34 @@ const s = StyleSheet.create({
     lineHeight: 16,
   },
   inputContainer: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: '#FAFAFA',
-    paddingHorizontal: 12,
-    marginBottom: 10,
+    paddingHorizontal: 10,
   },
   inputIcon: {
     marginRight: 8,
   },
   input: {
     flex: 1,
-    height: 42,
-    fontSize: 13,
+    height: 40,
+    fontSize: 14,
     color: '#1A1A1A',
   },
   addBtn: {
-    height: 42,
+    height: 40,
+    paddingHorizontal: 12,
     backgroundColor: '#C1440E',
-    borderRadius: 12,
+    borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    shadowColor: '#C1440E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
   },
   btnDisabled: {
     opacity: 0.5,
@@ -673,13 +665,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    minHeight: 36,
+    paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: '#FEF3C7',
   },
   refreshBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#C1440E',
   },
@@ -687,29 +679,30 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     paddingHorizontal: 10,
-    height: 38,
-    marginBottom: 12,
+    height: 40,
+    marginBottom: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 14,
     color: '#1A1A1A',
   },
 
   // Admin Cards
   adminList: {
-    gap: 8,
+    gap: 6,
   },
   adminCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 12,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: '#ECE7E0',
   },
   adminInfoRow: {
     flexDirection: 'row',
@@ -717,9 +710,9 @@ const s = StyleSheet.create({
     gap: 10,
   },
   avatarBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -734,7 +727,7 @@ const s = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   avatarInitials: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '900',
   },
   avatarInitialsOwner: {
@@ -745,21 +738,22 @@ const s = StyleSheet.create({
   },
   adminTextCol: {
     flex: 1,
+    minWidth: 0,
   },
   emailBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   adminEmail: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#1A1A1A',
   },
   badgesRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 3,
+    gap: 4,
+    marginTop: 2,
     flexWrap: 'wrap',
   },
   ownerBadge: {
@@ -774,7 +768,7 @@ const s = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   ownerBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     color: '#92400E',
   },
@@ -787,7 +781,7 @@ const s = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   adminBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#4B5563',
   },
@@ -798,7 +792,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   selfBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#4B5563',
   },
@@ -820,7 +814,7 @@ const s = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   activeBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#065F46',
   },
@@ -837,13 +831,14 @@ const s = StyleSheet.create({
     borderRadius: 4,
   },
   permChipText: {
-    fontSize: 9,
-    color: '#6B7280',
+    fontSize: 11,
+    color: '#57534E',
     fontWeight: '500',
+    flexShrink: 1,
   },
   removeBtn: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
     borderRadius: 8,
     backgroundColor: '#FEE2E2',
     alignItems: 'center',
@@ -851,13 +846,14 @@ const s = StyleSheet.create({
   },
   emptyContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 24,
+    borderRadius: 12,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#F0F0F0',
-    marginVertical: 10,
+    borderColor: '#ECE7E0',
+    marginVertical: 4,
   },
   emptyTitle: {
     fontSize: 13,
@@ -866,8 +862,9 @@ const s = StyleSheet.create({
     marginTop: 6,
   },
   emptySub: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 12,
+    color: '#78716C',
+
     textAlign: 'center',
     marginTop: 3,
   },

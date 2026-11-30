@@ -443,9 +443,8 @@ export default function AdminProdutos() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>Gestor de Cardápio</Text>
-          <Text style={s.headerSub}>{products.length} itens cadastrados</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.headerTitle} numberOfLines={1}>Cardápio <Text style={s.headerSub}>· {products.length} itens</Text></Text>
         </View>
         <Pressable
           style={s.addBtn}
@@ -829,7 +828,7 @@ function ProductCard({ product, onEdit, onDelete, onToggle }) {
           {product.name}
         </Text>
         {!!product.description && (
-          <Text style={s.prodDesc} numberOfLines={2}>
+          <Text style={s.prodDesc} numberOfLines={1}>
             {product.description}
           </Text>
         )}
@@ -877,7 +876,7 @@ function ProductCard({ product, onEdit, onDelete, onToggle }) {
 
 function Field({ label, placeholder, value, onChangeText, multiline, keyboardType, compact }) {
   return (
-    <View style={{ marginBottom: 14 }}>
+    <View style={{ marginBottom: 10 }}>
       <Text style={[s.fieldLabel, compact && s.fieldLabelCompact]}>{label}</Text>
       <TextInput
         style={[
@@ -901,7 +900,7 @@ function Field({ label, placeholder, value, onChangeText, multiline, keyboardTyp
 function EmptyState({ icon, text }) {
   return (
     <View style={s.empty}>
-      <Ionicons name={icon} size={44} color="#D1D5DB" />
+      <Ionicons name={icon} size={32} color="#A8A29E" />
       <Text style={s.emptyText}>{text}</Text>
     </View>
   );
@@ -913,23 +912,22 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    paddingTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
     gap: 8,
   },
-  backBtn: { padding: 6 },
-  headerTitle: { fontSize: 17, fontWeight: '900', color: '#1A1A1A' },
-  headerSub: { fontSize: 11, color: '#9CA3AF', marginTop: 1 },
+  backBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#1A1A1A' },
+  headerSub: { fontSize: 13, fontWeight: '600', color: '#6B7280' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 12,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: '#EA1D2C',
   },
   addBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
@@ -948,9 +946,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingHorizontal: 10,
+    minHeight: 36,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     backgroundColor: '#FFF',
@@ -970,50 +968,45 @@ const s = StyleSheet.create({
   badgeCountActive: {
     backgroundColor: '#374151',
   },
-  badgeCountText: { fontSize: 10, fontWeight: '800', color: '#6B7280' },
+  badgeCountText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
   badgeCountTextActive: { color: '#FFF' },
 
   searchBarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F3F4F6',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 10,
-    height: 36,
+    height: 40,
   },
-  searchInput: { flex: 1, fontSize: 12, color: '#1A1A1A', paddingVertical: 0 },
+  searchInput: { flex: 1, fontSize: 14, color: '#1A1A1A', paddingVertical: 0 },
 
-  listContent: { padding: 12, gap: 10, paddingBottom: 40 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
-  empty: { alignItems: 'center', paddingVertical: 60, gap: 10 },
+  listContent: { padding: 12, gap: 8, paddingBottom: 24 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
+  empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
   emptyText: { fontSize: 13, color: '#9CA3AF', fontWeight: '600' },
 
   // Product Card (iFood style)
   prodCard: {
     backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 12,
+    borderRadius: 12,
+    padding: 10,
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
+    borderColor: '#ECE7E0',
   },
   prodCardPaused: {
     backgroundColor: '#FAFAFA',
     opacity: 0.85,
   },
-  prodImageWrapper: { position: 'relative', width: 72, height: 72 },
-  prodImage: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#F3F4F6' },
+  prodImageWrapper: { position: 'relative', width: 52, height: 52 },
+  prodImage: { width: 52, height: 52, borderRadius: 8, backgroundColor: '#F3F4F6' },
   prodImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   pausedBadgeOverlay: {
     position: 'absolute',
-    top: 4,
-    left: 4,
+    top: 2,
+    left: 2,
     backgroundColor: 'rgba(220, 38, 38, 0.9)',
     borderRadius: 4,
     paddingHorizontal: 4,
@@ -1023,8 +1016,8 @@ const s = StyleSheet.create({
 
   prodInfoCol: { flex: 1, minWidth: 0, justifyContent: 'space-between' },
   prodName: { fontSize: 14, fontWeight: '800', color: '#1A1A1A' },
-  prodDesc: { fontSize: 11, color: '#6B7280', marginTop: 2, lineHeight: 15 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  prodDesc: { fontSize: 12, color: '#6B7280', marginTop: 1, lineHeight: 16 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   prodPrice: { fontSize: 14, fontWeight: '900', color: '#1A1A1A' },
   adicsCountPill: {
     backgroundColor: '#F3E8FF',
@@ -1032,23 +1025,20 @@ const s = StyleSheet.create({
     paddingVertical: 1.5,
     borderRadius: 6,
   },
-  adicsCountText: { fontSize: 10, fontWeight: '700', color: '#7C3AED' },
+  adicsCountText: { fontSize: 11, fontWeight: '700', color: '#7C3AED' },
 
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 8,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    marginTop: 4,
   },
   switchWrapper: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  switchLabel: { fontSize: 11, fontWeight: '700' },
+  switchLabel: { fontSize: 12, fontWeight: '700' },
   cardActionsRow: { flexDirection: 'row', gap: 6 },
   iconBtn: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: 8,
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
@@ -1058,7 +1048,7 @@ const s = StyleSheet.create({
   // Adicionais Sections
   adicSectionCard: {
     backgroundColor: '#FFF',
-    borderRadius: 16,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     overflow: 'hidden',
@@ -1069,8 +1059,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F9FAFB',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
@@ -1080,19 +1070,19 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F9FAFB',
+    borderBottomColor: '#F5F2ED',
   },
-  adicName: { fontSize: 13, fontWeight: '700', color: '#1A1A1A' },
+  adicName: { fontSize: 14, fontWeight: '700', color: '#1A1A1A' },
   adicPrice: { fontSize: 12, fontWeight: '800', color: '#D97706', marginTop: 1 },
 
   // Modals
   sheet: {
     backgroundColor: '#F8F9FA',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: '#F8F9FA' },
@@ -1100,15 +1090,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
   modalTitle: { fontSize: 18, fontWeight: '900', color: '#1A1A1A' },
-  modalCloseBtn: { padding: 4, backgroundColor: '#F3F4F6', borderRadius: 8 },
-  modalBody: { padding: 16, paddingBottom: 50 },
+  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
+  modalBody: { padding: 12, paddingBottom: 24 },
 
   fieldLabel: {
     fontSize: 11,
@@ -1119,7 +1109,7 @@ const s = StyleSheet.create({
     letterSpacing: 0.5,
   },
   fieldLabelCompact: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#6B7280',
     textTransform: 'none',
@@ -1129,9 +1119,9 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 9,
     fontSize: 14,
     color: '#1A1A1A',
     fontWeight: '600',
@@ -1144,10 +1134,11 @@ const s = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
 
-  categoryRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  categoryRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   categoryBtn: {
     flex: 1,
-    paddingVertical: 10,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -1158,14 +1149,14 @@ const s = StyleSheet.create({
   categoryBtnText: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
   categoryBtnTextActive: { color: '#FFF' },
 
-  categoryRowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
+  categoryRowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    minHeight: 36,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     backgroundColor: '#FFF',
@@ -1188,14 +1179,14 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   adicGroupLabel: { fontSize: 11, fontWeight: '800', color: '#1A1A1A', textTransform: 'uppercase' },
-  adicSelectAllText: { fontSize: 10, fontWeight: '700', color: '#EA1D2C' },
+  adicSelectAllText: { fontSize: 11, fontWeight: '700', color: '#EA1D2C' },
   adicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   adicPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    minHeight: 36,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -1205,16 +1196,17 @@ const s = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderColor: '#FECACA',
   },
-  adicPillText: { fontSize: 11, fontWeight: '600', color: '#4B5563', maxWidth: 120 },
+  adicPillText: { fontSize: 12, fontWeight: '600', color: '#4B5563', maxWidth: 120 },
   adicPillTextSelected: { color: '#991B1B', fontWeight: '700' },
 
   saveBtn: {
     backgroundColor: '#EA1D2C',
-    borderRadius: 14,
-    height: 48,
+    borderRadius: 10,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 14,
+    marginTop: 10,
   },
+
   saveBtnText: { color: '#FFF', fontWeight: '900', fontSize: 15 },
 });

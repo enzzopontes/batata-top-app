@@ -687,7 +687,7 @@ export default function AdminCupons() {
 
               {bannerCoupons.length === 0 ? (
                 <View style={s.emptySection}>
-                  <Ionicons name="images-outline" size={36} color="#D1D5DB" />
+                  <Ionicons name="images-outline" size={28} color="#D1D5DB" />
                   <Text style={s.emptySectionText}>Nenhum banner cadastrado</Text>
                   <Text style={[s.headerSub, { textAlign: 'center', marginTop: 4 }]}>
                     Edite ou crie um cupom e ative a opção "Destacar como Banner no Carrossel".
@@ -1427,13 +1427,6 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
         ) : null}
       </View>
 
-      {/* Ticket Cutout Line com Picote Tracejado (iFood Standard) */}
-      <View style={s.cutoutRow}>
-        <View style={s.cutoutCircleLeft} />
-        <View style={s.cutoutDashedLine} />
-        <View style={s.cutoutCircleRight} />
-      </View>
-
       {/* Footer com Ações */}
       <View style={s.ticketFooter}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
@@ -1491,13 +1484,11 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
         </View>
 
         <View style={s.actionBtnsGroup}>
-          <Pressable style={s.actionBtn} onPress={onEdit}>
-            <Ionicons name="pencil" size={14} color="#374151" />
-            <Text style={s.actionBtnText}>Editar</Text>
+          <Pressable style={s.actionBtn} onPress={onEdit} accessibilityRole="button" accessibilityLabel="Editar cupom" hitSlop={4}>
+            <Ionicons name="pencil" size={17} color="#374151" />
           </Pressable>
-          <Pressable style={[s.actionBtn, s.deleteActionBtn]} onPress={onDelete}>
-            <Ionicons name="trash-outline" size={14} color="#DC2626" />
-            <Text style={s.deleteActionBtnText}>Excluir</Text>
+          <Pressable style={[s.actionBtn, s.deleteActionBtn]} onPress={onDelete} accessibilityRole="button" accessibilityLabel="Excluir cupom" hitSlop={4}>
+            <Ionicons name="trash-outline" size={17} color="#DC2626" />
           </Pressable>
         </View>
       </View>
@@ -1513,34 +1504,28 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    paddingTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
     gap: 8,
   },
-  backBtn: { padding: 8 },
+  backBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '900', color: '#1A1A1A' },
   headerSub: { fontSize: 11, color: '#6B7280', marginTop: 1, fontWeight: '500' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: '#C1440E',
-    shadowColor: '#C1440E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
   },
   addBtnText: { color: '#FFF', fontWeight: '900', fontSize: 13 },
-  listContent: { padding: 16, paddingBottom: 40 },
-  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '900', color: '#1A1A1A' },
+  listContent: { padding: 12, paddingBottom: 24 },
+  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  sectionTitle: { fontSize: 14, fontWeight: '900', color: '#1A1A1A' },
   badgeCounter: {
     backgroundColor: '#FEF3C7',
     paddingHorizontal: 8,
@@ -1550,8 +1535,8 @@ const s = StyleSheet.create({
   badgeCounterText: { fontSize: 11, fontWeight: '900', color: '#92400E' },
   emptySection: {
     backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 28,
+    borderRadius: 12,
+    padding: 16,
     alignItems: 'center',
     marginBottom: 8,
     borderWidth: 1,
@@ -1562,15 +1547,10 @@ const s = StyleSheet.create({
   // Ticket Card
   ticketCard: {
     backgroundColor: '#FFF',
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: '#FEF3C7',
-    marginBottom: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#ECE7E0',
+    marginBottom: 10,
     overflow: 'hidden',
   },
   ticketCardInactive: {
@@ -1578,20 +1558,22 @@ const s = StyleSheet.create({
     backgroundColor: '#FAFAFA',
     opacity: 0.8,
   },
-  ticketBody: { padding: 16, paddingBottom: 12 },
+  ticketBody: { padding: 12, paddingBottom: 10 },
   ticketHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 6,
+    gap: 6,
   },
   couponCodeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FEF3C7',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
+    minHeight: 28,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#FDE68A',
@@ -1609,15 +1591,15 @@ const s = StyleSheet.create({
   },
   statusPillActive: { backgroundColor: '#D1FAE5' },
   statusPillInactive: { backgroundColor: '#E5E7EB' },
-  statusPillText: { fontSize: 10, fontWeight: '900', textTransform: 'uppercase' },
+  statusPillText: { fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
   statusPillTextActive: { color: '#065F46' },
   statusPillTextInactive: { color: '#4B5563' },
   discountValueRow: { marginTop: 2 },
-  discountValueText: { fontSize: 22, fontWeight: '900', color: '#1A1A1A' },
+  discountValueText: { fontSize: 18, fontWeight: '900', color: '#1A1A1A' },
   ticketTitleText: { fontSize: 13, fontWeight: '700', color: '#4B5563', marginTop: 2 },
-  metaContainer: { marginTop: 10, gap: 5 },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  metaItemText: { fontSize: 11, fontWeight: '600', color: '#6B7280' },
+  metaContainer: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaItemText: { fontSize: 12, fontWeight: '600', color: '#6B7280' },
 
   // Picote do ticket
   cutoutRow: {
@@ -1657,8 +1639,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    gap: 6,
     backgroundColor: '#FAFAFA',
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
@@ -1668,18 +1651,17 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    minHeight: 36,
     borderRadius: 8,
   },
   toggleBtnText: { fontSize: 12, fontWeight: '800' },
   actionBtnsGroup: { flexDirection: 'row', gap: 6 },
   actionBtn: {
-    flexDirection: 'row',
+    width: 38,
+    height: 38,
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    justifyContent: 'center',
+    borderRadius: 10,
     backgroundColor: '#F3F4F6',
   },
   actionBtnText: { fontSize: 12, fontWeight: '700', color: '#374151' },
@@ -1689,8 +1671,8 @@ const s = StyleSheet.create({
   // Modal
   sheet: {
     backgroundColor: '#F8F9FA',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: '#F8F9FA' },
@@ -1698,8 +1680,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
@@ -1712,9 +1694,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#1A1A1A' },
-  modalCloseBtn: { padding: 4, backgroundColor: '#F3F4F6', borderRadius: 8 },
-  modalBody: { padding: 18, paddingBottom: 50 },
+  modalTitle: { fontSize: 17, fontWeight: '900', color: '#1A1A1A' },
+  modalSub: { fontSize: 11, color: '#6B7280', marginTop: 1, fontWeight: '600' },
+  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
+  modalBody: { padding: 14, paddingBottom: 24 },
   fieldLabel: {
     fontSize: 11,
     fontWeight: '800',
@@ -1725,35 +1708,35 @@ const s = StyleSheet.create({
   },
   input: {
     backgroundColor: '#FFF',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 11,
+    paddingVertical: 10,
     fontSize: 14,
     color: '#1A1A1A',
     fontWeight: '700',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   inputDate: {
     backgroundColor: '#FFF',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   textarea: { minHeight: 90, paddingTop: 10 },
   row: { flexDirection: 'row', gap: 10 },
-  typeRow: { flexDirection: 'row', gap: 6, marginBottom: 14 },
+  typeRow: { flexDirection: 'row', gap: 6, marginBottom: 12 },
   typeBtn: {
     flex: 1,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1766,15 +1749,16 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   switchCardLabel: { fontSize: 13, fontWeight: '800', color: '#1A1A1A' },
   switchCardSub: { fontSize: 11, color: '#6B7280', marginTop: 1, fontWeight: '500' },
-  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1788,8 +1772,8 @@ const s = StyleSheet.create({
   chipTextSelected: { color: '#92400E' },
   ticketPreviewWrapper: { marginBottom: 14 },
   previewCard: {
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 12,
+    padding: 12,
     backgroundColor: '#FFFBEB',
     borderWidth: 1.5,
     borderColor: '#FDE68A',
@@ -1803,25 +1787,20 @@ const s = StyleSheet.create({
   previewMinOrder: { fontSize: 11, color: '#78350F', fontWeight: '500', marginTop: 2 },
   saveBtn: {
     backgroundColor: '#C1440E',
-    borderRadius: 14,
-    height: 50,
+    borderRadius: 12,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 6,
-    shadowColor: '#C1440E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
+    marginTop: 4,
   },
   saveBtnText: { color: '#FFF', fontWeight: '900', fontSize: 15 },
   bannerConfigBox: {
     backgroundColor: '#FFFBEB',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1.5,
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
     borderColor: '#FDE68A',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   bannerPickBtn: {
     flexDirection: 'row',
@@ -1830,10 +1809,10 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF',
     borderWidth: 1.5,
     borderColor: '#C1440E',
-    borderRadius: 12,
-    height: 44,
+    borderRadius: 10,
+    height: 40,
     marginTop: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
   bannerPickBtnText: {
     color: '#C1440E',
@@ -1841,7 +1820,7 @@ const s = StyleSheet.create({
     fontSize: 13,
   },
   bannerPreviewWrap: {
-    marginTop: 14,
+    marginTop: 10,
   },
   bannerPreviewHeader: {
     flexDirection: 'row',
@@ -1864,8 +1843,8 @@ const s = StyleSheet.create({
     color: '#DC2626',
   },
   bannerPreviewContainer: {
-    height: 140,
-    borderRadius: 12,
+    height: 120,
+    borderRadius: 10,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#E5E7EB',
@@ -1890,19 +1869,19 @@ const s = StyleSheet.create({
   },
   filterTabsRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
-    gap: 8,
+    gap: 6,
   },
   filterTabBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
+    paddingHorizontal: 10,
+    minHeight: 32,
+    borderRadius: 16,
     backgroundColor: '#F3F4F6',
   },
   filterTabBtnActive: {
@@ -1919,7 +1898,7 @@ const s = StyleSheet.create({
   ticketBannerWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 8,
     padding: 8,
     borderRadius: 10,
     backgroundColor: '#F9FAFB',
@@ -1956,7 +1935,7 @@ const s = StyleSheet.create({
     fontWeight: '800',
   },
   ticketBannerBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#6B7280',
     marginTop: 2,
     fontWeight: '600',
@@ -1975,8 +1954,8 @@ const s = StyleSheet.create({
   },
   libraryModalContent: {
     backgroundColor: '#FFF',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     maxHeight: '80%',
     paddingBottom: 24,
   },
@@ -1984,8 +1963,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
@@ -2000,8 +1979,11 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   libraryModalCloseBtn: {
-    padding: 6,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
     backgroundColor: '#F3F4F6',
   },
   libraryTabsRow: {
@@ -2031,7 +2013,7 @@ const s = StyleSheet.create({
     color: '#FFF',
   },
   libraryLoading: {
-    padding: 40,
+    padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
@@ -2042,7 +2024,7 @@ const s = StyleSheet.create({
     fontWeight: '600',
   },
   libraryEmpty: {
-    padding: 40,
+    padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
@@ -2060,23 +2042,18 @@ const s = StyleSheet.create({
   libraryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    padding: 14,
-    gap: 12,
+    padding: 12,
+    gap: 10,
     justifyContent: 'space-between',
   },
   libraryCard: {
     width: '48%',
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: 10,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
     backgroundColor: '#FFF',
     overflow: 'hidden',
     position: 'relative',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
   },
   libraryCardSelected: {
     borderColor: '#059669',
@@ -2084,7 +2061,7 @@ const s = StyleSheet.create({
   },
   libraryCardImg: {
     width: '100%',
-    height: 110,
+    height: 96,
     backgroundColor: '#F3F4F6',
   },
   libraryCardInfo: {
@@ -2099,7 +2076,7 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   libraryCategoryTagText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '800',
     color: '#92400E',
   },

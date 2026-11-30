@@ -321,14 +321,8 @@ export default function AdminCaixa() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={s.headerTitle}>Caixa & Financeiro</Text>
-            <View style={s.badgeIFood}>
-              <Text style={s.badgeIFoodText}>PAINEL</Text>
-            </View>
-          </View>
-          <Text style={s.headerSub}>Faturamento e conciliação de caixa</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.headerTitle} numberOfLines={1}>Caixa</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Pressable onPress={handleExportSummary} style={s.actionBtn} hitSlop={8}>
@@ -349,16 +343,14 @@ export default function AdminCaixa() {
             {STAT_CARDS.map((stat, i) => (
               <View key={i} style={s.statCard}>
                 <View style={s.statCardTop}>
-                  <View style={[s.statIconBg, { backgroundColor: stat.bg }]}>
-                    <Ionicons name={stat.icon} size={18} color={stat.color} />
-                  </View>
+                  <Ionicons name={stat.icon} size={14} color={stat.color} />
+                  <Text style={s.statLabel} numberOfLines={1}>{stat.label}</Text>
                   {stat.isRevenue && (
-                    <Pressable onPress={() => setShowRevenue(v => !v)} hitSlop={8}>
-                      <Ionicons name={showRevenue ? 'eye-off-outline' : 'eye-outline'} size={16} color="#9CA3AF" />
+                    <Pressable onPress={() => setShowRevenue(v => !v)} hitSlop={12} style={s.eyeBtn}>
+                      <Ionicons name={showRevenue ? 'eye-off-outline' : 'eye-outline'} size={16} color="#78716C" />
                     </Pressable>
                   )}
                 </View>
-                <Text style={s.statLabel}>{stat.label}</Text>
                 <Text style={[s.statValue, typeof stat.value === 'string' && { fontSize: 16 }]} numberOfLines={1}>
                   {stat.value}
                 </Text>
@@ -371,8 +363,7 @@ export default function AdminCaixa() {
           <View style={s.filterCard}>
             <View style={s.filterHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="funnel-outline" size={15} color="#E3A008" />
-                <Text style={s.filterTitle}>Filtrar Período</Text>
+                <Text style={s.filterTitle}>Período</Text>
               </View>
               <View style={s.filterPillContainer}>
                 {[
@@ -412,17 +403,14 @@ export default function AdminCaixa() {
 
           {/* Histórico e Fechamentos Diários */}
           <View style={s.historyHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="calendar-outline" size={18} color="#E3A008" />
-              <Text style={s.historyTitle}>Fechamentos de Caixa</Text>
-            </View>
+            <Text style={s.historyTitle}>Fechamentos</Text>
             <Text style={s.historyCountText}>{filteredSalesHistory.length} dias</Text>
           </View>
 
           {filteredSalesHistory.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="receipt-outline" size={44} color="#D1D5DB" />
-              <Text style={s.emptyText}>Nenhum fechamento registrado no período</Text>
+              <Ionicons name="receipt-outline" size={32} color="#A8A29E" />
+              <Text style={s.emptyText}>Nenhum fechamento no período</Text>
             </View>
           ) : (
             filteredSalesHistory.map(day => {
@@ -434,10 +422,7 @@ export default function AdminCaixa() {
                 <View key={day.date} style={[s.dayCard, isExpanded && s.dayCardExpanded]}>
                   {/* Linha do dia */}
                   <Pressable style={s.dayRow} onPress={() => handleToggleDate(day.date)}>
-                    <View style={[s.dayIconBg, isExpanded && { backgroundColor: '#E3A008' }]}>
-                      <Ionicons name="calendar-outline" size={20} color={isExpanded ? '#FFF' : '#C1440E'} />
-                    </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={s.dayDateRow}>
                         <Text style={s.dayDate} numberOfLines={1}>{formatDate(day.date)}</Text>
                         {isToday && (
@@ -607,7 +592,7 @@ export default function AdminCaixa() {
 
                 <Pressable style={s.deleteBtnFull} onPress={() => handleDelete(selectedOrder)}>
                   <Ionicons name="trash-outline" size={16} color="#DC2626" />
-                  <Text style={s.deleteBtnText}>Excluir Pedido do Caixa</Text>
+                  <Text style={s.deleteBtnText}>Excluir pedido do caixa</Text>
                 </Pressable>
               </ScrollView>
               <ThemedAlertHost />
@@ -632,58 +617,55 @@ function InfoRow({ icon, label, value }) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
-  header: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    backgroundColor: '#FFF', 
-    paddingHorizontal: 16, 
-    paddingBottom: 14, 
-    paddingTop: 10, 
-    borderBottomWidth: 1, 
-    borderBottomColor: '#F1F5F9', 
-    gap: 8 
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+    gap: 8
   },
-  backBtn: { padding: 6, borderRadius: 8 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
+  backBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#0F172A' },
   headerSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
   badgeIFood: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   badgeIFoodText: { fontSize: 9, fontWeight: '800', color: '#B45309' },
-  actionBtn: { padding: 8, backgroundColor: '#F8FAFC', borderRadius: 10 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
-  listContent: { padding: 16, paddingBottom: 40, gap: 14 },
+  actionBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
+  listContent: { padding: 12, paddingBottom: 24, gap: 10 },
 
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  statCard: { 
-    width: '48%', 
-    backgroundColor: '#FFF', 
-    borderRadius: 20, 
-    padding: 14, 
-    borderWidth: 1, 
-    borderColor: '#F1F5F9',
-    shadowColor: '#000', 
-    shadowOffset: { width: 0, height: 1 }, 
-    shadowOpacity: 0.03, 
-    shadowRadius: 5, 
-    elevation: 1 
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  statCard: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#ECE7E0',
   },
-  statCardTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  statIconBg: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  statLabel: { fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.5 },
-  statValue: { fontSize: 20, fontWeight: '900', color: '#0F172A', marginTop: 2 },
-  statSub: { fontSize: 10, fontWeight: '500', color: '#94A3B8', marginTop: 2 },
+  statCardTop: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 20 },
+  statIconBg: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  eyeBtn: { marginLeft: 'auto', padding: 2 },
+  statLabel: { flexShrink: 1, fontSize: 11, fontWeight: '700', color: '#57534E', textTransform: 'uppercase', letterSpacing: 0.3 },
+  statValue: { fontSize: 19, fontWeight: '900', color: '#0F172A', marginTop: 2 },
+  statSub: { fontSize: 11, fontWeight: '500', color: '#78716C', marginTop: 1 },
 
   filterCard: {
     backgroundColor: '#FFF',
-    borderRadius: 20,
-    padding: 14,
+    borderRadius: 12,
+    padding: 12,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
-    gap: 12,
+    borderColor: '#ECE7E0',
+    gap: 10,
   },
   filterHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   filterTitle: { fontSize: 13, fontWeight: '800', color: '#0F172A' },
   filterPillContainer: { flexDirection: 'row', backgroundColor: '#F1F5F9', padding: 3, borderRadius: 12, gap: 2 },
-  filterPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  filterPill: { paddingHorizontal: 10, minHeight: 32, justifyContent: 'center', borderRadius: 8 },
   filterPillActive: { backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 },
   filterPillText: { fontSize: 11, fontWeight: '700', color: '#64748B' },
   filterPillTextActive: { color: '#0F172A' },
@@ -691,116 +673,113 @@ const s = StyleSheet.create({
   summaryBanner: {
     flexDirection: 'row',
     backgroundColor: '#FFFBEB',
-    borderRadius: 14,
-    padding: 12,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderWidth: 1,
     borderColor: '#FDE68A',
     alignItems: 'center',
   },
   summaryCol: { flex: 1 },
   summaryColDivider: { width: 1, height: 28, backgroundColor: '#FCD34D', marginHorizontal: 12 },
-  summaryColLabel: { fontSize: 10, fontWeight: '700', color: '#92400E', textTransform: 'uppercase' },
+  summaryColLabel: { fontSize: 11, fontWeight: '700', color: '#92400E', textTransform: 'uppercase' },
   summaryColValue: { fontSize: 17, fontWeight: '900', color: '#78350F', marginTop: 1 },
   summaryColValueSmall: { fontSize: 15, fontWeight: '900', color: '#0F172A', marginTop: 1 },
 
   historyHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, paddingHorizontal: 2 },
-  historyTitle: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
-  historyCountText: { fontSize: 11, fontWeight: '700', color: '#94A3B8' },
+  historyTitle: { fontSize: 14, fontWeight: '800', color: '#0F172A' },
+  historyCountText: { fontSize: 12, fontWeight: '700', color: '#78716C' },
 
-  empty: { alignItems: 'center', paddingVertical: 40, gap: 10 },
-  emptyText: { color: '#94A3B8', fontWeight: '600', fontSize: 13 },
+  empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
+  emptyText: { color: '#78716C', fontWeight: '600', fontSize: 13 },
 
-  dayCard: { 
-    backgroundColor: '#FFF', 
-    borderRadius: 20, 
-    overflow: 'hidden', 
-    borderWidth: 1, 
-    borderColor: '#F1F5F9',
-    shadowColor: '#000', 
-    shadowOffset: { width: 0, height: 1 }, 
-    shadowOpacity: 0.03, 
-    shadowRadius: 5, 
-    elevation: 1 
+  dayCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ECE7E0',
   },
-  dayCardExpanded: { borderColor: '#E3A008', borderWidth: 1.5 },
-  dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  dayCardExpanded: { borderColor: '#E3A008' },
+  dayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, minHeight: 52 },
   dayIconBg: { width: 42, height: 42, backgroundColor: '#FEF3C7', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   dayDateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dayDate: { fontSize: 13, fontWeight: '700', color: '#0F172A', flex: 1 },
+  dayDate: { fontSize: 14, fontWeight: '700', color: '#0F172A', flexShrink: 1, textTransform: 'capitalize' },
   todayBadge: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  todayBadgeText: { fontSize: 9, fontWeight: '800', color: '#B45309' },
-  dayCount: { fontSize: 11, color: '#64748B', fontWeight: '500', marginTop: 2 },
+  todayBadgeText: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  dayCount: { fontSize: 12, color: '#57534E', fontWeight: '500', marginTop: 2 },
   dayRight: { alignItems: 'flex-end', gap: 4 },
   dayTotal: { fontSize: 15, fontWeight: '900', color: '#0F172A' },
 
-  dayOrders: { borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingHorizontal: 14, paddingBottom: 8, backgroundColor: '#FAFAFA' },
-  
+  dayOrders: { borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingHorizontal: 10, paddingBottom: 6, backgroundColor: '#FAFAF9' },
+
   splitCard: {
     flexDirection: 'row',
     backgroundColor: '#FFF',
-    borderRadius: 14,
-    padding: 10,
-    marginVertical: 10,
+    borderRadius: 10,
+    padding: 8,
+    marginVertical: 8,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   splitItem: { flex: 1, alignItems: 'center', gap: 2 },
   splitDivider: { width: 1, backgroundColor: '#E2E8F0', marginVertical: 2 },
-  splitLabel: { fontSize: 9, fontWeight: '800', color: '#64748B', textTransform: 'uppercase' },
-  splitVal: { fontSize: 12, fontWeight: '900', color: '#0F172A' },
-  splitSub: { fontSize: 9, fontWeight: '700', color: '#94A3B8' },
+  splitLabel: { fontSize: 11, fontWeight: '800', color: '#64748B', textTransform: 'uppercase' },
+  splitVal: { fontSize: 13, fontWeight: '900', color: '#0F172A' },
+  splitSub: { fontSize: 11, fontWeight: '700', color: '#78716C' },
 
-  orderRow: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: 10, 
-    paddingVertical: 10, 
-    borderBottomWidth: 1, 
+  orderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
     backgroundColor: '#FFF',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    marginBottom: 6,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    marginBottom: 4,
   },
   orderNumBadge: { width: 36, height: 36, backgroundColor: '#F8FAFC', borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E2E8F0' },
-  orderNumText: { fontSize: 10, fontWeight: '800', color: '#64748B' },
-  orderName: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
-  orderMeta: { fontSize: 10, color: '#64748B', fontWeight: '500', marginTop: 1 },
+  orderNumText: { fontSize: 11, fontWeight: '800', color: '#64748B' },
+  orderName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  orderMeta: { fontSize: 12, color: '#57534E', fontWeight: '500', marginTop: 1 },
   orderTotal: { fontSize: 13, fontWeight: '900', color: '#0F172A' },
-  orderDiscount: { fontSize: 9, fontWeight: '700', color: '#059669' },
-  deleteBtn: { padding: 4 },
+  orderDiscount: { fontSize: 11, fontWeight: '700', color: '#059669' },
+  deleteBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 
   sheet: {
     backgroundColor: '#F8FAFC',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: '#F8FAFC' },
-  modalHeader: { backgroundColor: '#E3A008', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '900', color: '#FFF' },
+  modalHeader: { backgroundColor: '#E3A008', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
+  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
   modalSub: { fontSize: 11, color: 'rgba(255,255,255,0.85)', fontWeight: '700', marginTop: 2 },
-  modalCloseBtn: { padding: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10 },
-  modalBody: { padding: 18, paddingBottom: 40 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  infoLabel: { fontSize: 10, fontWeight: '700', color: '#64748B', textTransform: 'uppercase' },
-  infoValue: { fontSize: 12, fontWeight: '700', color: '#0F172A', marginTop: 1 },
+  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10 },
+  modalBody: { padding: 12, paddingBottom: 24 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  infoLabel: { fontSize: 11, fontWeight: '700', color: '#57534E', textTransform: 'uppercase' },
+  infoValue: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginTop: 1 },
   sectionTitle: { fontSize: 11, fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  itemLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F8FAFC' },
-  itemQty: { fontSize: 12, fontWeight: '900', color: '#C1440E', width: 24 },
-  itemName: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
-  itemDetail: { fontSize: 10, color: '#64748B', marginTop: 1, fontWeight: '500' },
-  itemPrice: { fontSize: 12, fontWeight: '800', color: '#0F172A' },
+  itemLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  itemQty: { fontSize: 13, fontWeight: '900', color: '#C1440E', width: 26 },
+  itemName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  itemDetail: { fontSize: 12, color: '#64748B', marginTop: 1, fontWeight: '500' },
+  itemPrice: { fontSize: 13, fontWeight: '800', color: '#0F172A' },
   totalBreakdown: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#E2E8F0', gap: 4 },
   subtotalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  subtotalLabel: { fontSize: 11, fontWeight: '600', color: '#64748B' },
-  subtotalVal: { fontSize: 11, fontWeight: '700', color: '#0F172A' },
+  subtotalLabel: { fontSize: 12, fontWeight: '600', color: '#57534E' },
+  subtotalVal: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
   totalLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, marginTop: 4, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
   totalLabel: { fontSize: 14, fontWeight: '800', color: '#0F172A' },
   totalValue: { fontSize: 20, fontWeight: '900', color: '#C1440E' },
-  notesBox: { marginVertical: 10, padding: 12, backgroundColor: '#FFFBEB', borderRadius: 12, borderWidth: 1, borderColor: '#FEF3C7' },
-  notesTitle: { fontSize: 10, fontWeight: '800', color: '#B45309', textTransform: 'uppercase', marginBottom: 2 },
-  notesText: { fontSize: 11, color: '#78350F', fontWeight: '500', lineHeight: 16 },
-  deleteBtnFull: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 22, padding: 13, borderRadius: 14, borderWidth: 1.5, borderColor: '#FEE2E2', backgroundColor: '#FFF' },
+  notesBox: { marginVertical: 8, padding: 10, backgroundColor: '#FFFBEB', borderRadius: 10, borderWidth: 1, borderColor: '#FEF3C7' },
+  notesTitle: { fontSize: 11, fontWeight: '800', color: '#B45309', textTransform: 'uppercase', marginBottom: 2 },
+  notesText: { fontSize: 13, color: '#78350F', fontWeight: '500', lineHeight: 18 },
+  deleteBtnFull: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, height: 40, borderRadius: 10, borderWidth: 1,
+ borderColor: '#FEE2E2', backgroundColor: '#FFF' },
   deleteBtnText: { fontSize: 13, fontWeight: '700', color: '#DC2626' },
 });

@@ -152,11 +152,8 @@ export default function AdminFeedbacks() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={8}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
-        <View style={{ flex: 1 }}>
-          <View style={s.headerTitleRow}>
-            <Text style={s.headerTitle}>Avaliações & Reputação</Text>
-          </View>
-          <Text style={s.headerSub}>Monitore a satisfação dos clientes</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.headerTitle} numberOfLines={1}>Avaliações</Text>
         </View>
         <Pressable onPress={loadFeedbacks} style={s.refreshBtn} hitSlop={8}>
           {refreshing ? <ThreeDotsLoader color="#FCBB00" dotSize={5} /> : <Ionicons name="refresh-outline" size={22} color="#1A1A1A" />}
@@ -192,7 +189,7 @@ export default function AdminFeedbacks() {
                         />
                       ))}
                     </View>
-                    <Text style={s.scoreSub}>de 5.0 estrelas</Text>
+                    <Text style={s.scoreSub}>de 5,0</Text>
                   </View>
                 </View>
               </View>
@@ -241,7 +238,7 @@ export default function AdminFeedbacks() {
             </View>
 
             <View style={s.totalRow}>
-              <Text style={s.totalLabel}>Total de avaliações apuradas:</Text>
+              <Text style={s.totalLabel}>Total de avaliações</Text>
               <Text style={s.totalVal}>{stats.total}</Text>
             </View>
           </View>
@@ -300,7 +297,7 @@ export default function AdminFeedbacks() {
           {/* Feedbacks list */}
           {filteredFeedbacks.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="chatbubble-ellipses-outline" size={44} color="#D1D5DB" />
+              <Ionicons name="chatbubble-ellipses-outline" size={32} color="#A8A29E" />
               <Text style={s.emptyText}>Nenhuma avaliação encontrada</Text>
             </View>
           ) : (
@@ -347,7 +344,7 @@ export default function AdminFeedbacks() {
                       <Text style={s.commentText}>"{fb.comment}"</Text>
                     </View>
                   ) : (
-                    <Text style={s.noComment}>Sem comentário por escrito</Text>
+                    <Text style={s.noComment}>Sem comentário</Text>
                   )}
 
                   {/* Metadata: Order & Phone */}
@@ -387,7 +384,7 @@ export default function AdminFeedbacks() {
                         color={copiedId === fb.id ? '#059669' : '#4B5563'}
                       />
                       <Text style={[s.copyBtnText, copiedId === fb.id && { color: '#059669' }]}>
-                        {copiedId === fb.id ? 'Copiado!' : 'Copiar Resposta'}
+                        {copiedId === fb.id ? 'Copiado!' : 'Copiar resposta'}
                       </Text>
                     </Pressable>
                   </View>
@@ -407,24 +404,26 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    paddingTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
-    gap: 10,
+    gap: 8,
   },
   backBtn: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#F3F4F6',
-    borderRadius: 12,
+    borderRadius: 10,
   },
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  headerTitle: { fontSize: 16, fontWeight: '900', color: '#1A1A1A' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#1A1A1A' },
   ifoodBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -436,60 +435,60 @@ const s = StyleSheet.create({
   },
   ifoodBadgeText: { fontSize: 9, fontWeight: '800', color: '#B45309' },
   headerSub: { fontSize: 11, color: '#9CA3AF', marginTop: 1 },
-  refreshBtn: { padding: 8, backgroundColor: '#F3F4F6', borderRadius: 12 },
+  refreshBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
 
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
-  listContent: { padding: 14, paddingBottom: 40, gap: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
+  listContent: { padding: 12, paddingBottom: 24, gap: 8 },
 
   reputationCard: {
     backgroundColor: '#FFF',
-    borderRadius: 24,
-    padding: 16,
+    borderRadius: 12,
+    padding: 12,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
-    gap: 12,
+    borderColor: '#ECE7E0',
+    gap: 10,
   },
   scoreTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  scoreTitle: { fontSize: 10, fontWeight: '900', color: '#9CA3AF', letterSpacing: 0.5 },
-  bigScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
-  bigScoreNum: { fontSize: 40, fontWeight: '900', color: '#1A1A1A', letterSpacing: -1 },
+  scoreTitle: { fontSize: 11, fontWeight: '800', color: '#78716C', letterSpacing: 0.4 },
+  bigScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  bigScoreNum: { fontSize: 28, fontWeight: '900', color: '#1A1A1A', letterSpacing: -0.5 },
   starsCol: { gap: 2 },
   starsRow: { flexDirection: 'row', gap: 2 },
-  scoreSub: { fontSize: 10, fontWeight: '600', color: '#9CA3AF' },
+  scoreSub: { fontSize: 11, fontWeight: '600', color: '#78716C' },
 
   reputationBadgeWrap: {
     backgroundColor: '#ECFDF5',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   reputationBadgeLabel: { fontSize: 11, fontWeight: '800', color: '#059669' },
 
   csatBox: {
     backgroundColor: '#F9FAFB',
-    padding: 10,
-    borderRadius: 14,
+    padding: 8,
+    borderRadius: 8,
     gap: 6,
   },
   csatHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   csatTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   csatTitle: { fontSize: 11, fontWeight: '800', color: '#1F2937' },
-  csatTargetOk: { fontSize: 10, fontWeight: '800', color: '#059669' },
-  csatTargetAlert: { fontSize: 10, fontWeight: '800', color: '#D97706' },
+  csatTargetOk: { fontSize: 11, fontWeight: '800', color: '#059669' },
+  csatTargetAlert: { fontSize: 11, fontWeight: '800', color: '#B45309' },
   csatBarBg: { height: 6, backgroundColor: '#E5E7EB', borderRadius: 3, overflow: 'hidden' },
   csatBarFill: { height: '100%', backgroundColor: '#10B981', borderRadius: 3 },
 
-  distContainer: { gap: 4, paddingTop: 4 },
+  distContainer: { gap: 3 },
   distRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   distStarNum: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 22 },
   distStarLabel: { fontSize: 11, fontWeight: '800', color: '#374151' },
   progressBarBg: { flex: 1, height: 6, backgroundColor: '#F3F4F6', borderRadius: 3, overflow: 'hidden' },
   progressBarFill: { height: '100%', backgroundColor: '#FCBB00', borderRadius: 3 },
-  distCountLabel: { fontSize: 10, fontWeight: '700', color: '#9CA3AF', width: 20, textAlign: 'right' },
+  distCountLabel: { fontSize: 11, fontWeight: '700', color: '#78716C', width: 24, textAlign: 'right' },
 
   totalRow: {
     flexDirection: 'row',
@@ -497,66 +496,67 @@ const s = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
-    paddingTop: 8,
+    paddingTop: 6,
   },
-  totalLabel: { fontSize: 11, fontWeight: '600', color: '#6B7280' },
+  totalLabel: { fontSize: 12, fontWeight: '600', color: '#57534E' },
   totalVal: { fontSize: 13, fontWeight: '900', color: '#1A1A1A' },
 
-  filtersContainer: { gap: 6, paddingVertical: 4 },
+  filtersContainer: { gap: 6, paddingVertical: 2 },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#FFF',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    minHeight: 36,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
   filterChipActive: { backgroundColor: '#1A1A1A', borderColor: '#1A1A1A' },
   filterChipActiveAmber: { backgroundColor: '#FCBB00', borderColor: '#FCBB00' },
   filterChipActiveRose: { backgroundColor: '#EF4444', borderColor: '#EF4444' },
-  filterChipText: { fontSize: 11, fontWeight: '800', color: '#4B5563' },
+  filterChipText: { fontSize: 12, fontWeight: '800', color: '#4B5563' },
   filterChipTextActive: { color: '#FFF' },
   filterChipTextActiveDark: { color: '#1A1A1A' },
 
   fbCard: {
     backgroundColor: '#FFF',
-    borderRadius: 20,
-    padding: 14,
+    borderRadius: 12,
+    padding: 12,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
-    gap: 10,
+    borderColor: '#ECE7E0',
+    gap: 8,
   },
-  fbHeaderRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  fbHeaderRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   avatarCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: '#FEF3C7',
     borderWidth: 1,
     borderColor: '#FDE68A',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 14, fontWeight: '900', color: '#92400E' },
+  avatarLetter: { fontSize: 13, fontWeight: '900', color: '#92400E' },
   headerCustomerInfo: { flex: 1 },
   nameTimeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  customerName: { fontSize: 13, fontWeight: '800', color: '#1A1A1A', flex: 1, marginRight: 6 },
-  fbDate: { fontSize: 10, fontWeight: '600', color: '#9CA3AF' },
-  starsRowWithScore: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  customerName: { fontSize: 14, fontWeight: '800', color: '#1A1A1A', flex: 1, marginRight: 6 },
+  fbDate: { fontSize: 11, fontWeight: '600', color: '#78716C' },
+  starsRowWithScore: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 },
   ratingNum: { fontSize: 11, fontWeight: '900', color: '#1A1A1A' },
 
   commentBox: {
     backgroundColor: '#FAF9F6',
     borderWidth: 1,
     borderColor: '#F3F4F6',
-    borderRadius: 14,
-    padding: 10,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  commentText: { fontSize: 12, color: '#374151', fontStyle: 'italic', lineHeight: 18 },
-  noComment: { fontSize: 11, color: '#9CA3AF', fontStyle: 'italic' },
+  commentText: { fontSize: 13, color: '#374151', fontStyle: 'italic', lineHeight: 18 },
+  noComment: { fontSize: 12, color: '#78716C', fontStyle: 'italic' },
 
   fbMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   metaPill: {
@@ -564,18 +564,15 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
-  metaText: { fontSize: 10, fontWeight: '700', color: '#4B5563' },
+  metaText: { fontSize: 11, fontWeight: '700', color: '#4B5563' },
 
   actionRow: {
     flexDirection: 'row',
     gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#F9FAFB',
-    paddingTop: 8,
     alignItems: 'center',
   },
   whatsappBtn: {
@@ -584,21 +581,22 @@ const s = StyleSheet.create({
     gap: 5,
     backgroundColor: '#059669',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
+    height: 36,
+    borderRadius: 8,
   },
-  whatsappBtnText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
+  whatsappBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
   copyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#F3F4F6',
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
+    height: 36,
+    borderRadius: 8,
   },
-  copyBtnText: { color: '#4B5563', fontSize: 11, fontWeight: '700' },
+  copyBtnText: { color: '#4B5563', fontSize: 12, fontWeight: '700' },
 
-  empty: { alignItems: 'center', paddingVertical: 60, gap: 8 },
-  emptyText: { color: '#9CA3AF', fontWeight: '700', fontSize: 13 },
+  empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
+  emptyText: { color: '#78716C', fontWeight: '700', fontSize: 13 },
+
 });

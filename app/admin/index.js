@@ -532,9 +532,6 @@ export default function AdminDashboard() {
         <View style={s.sectionCard}>
           <View style={s.cardHeaderRow}>
             <View style={s.cardHeaderLeft}>
-              <View style={s.iconWrapper}>
-                <Ionicons name="time" size={18} color={COLORS.primary} />
-              </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.cardTitle}>Horário & Funcionamento</Text>
                 <Text style={s.cardSub}>Iacanga-SP • Horário atual: {currentTime || '--:--'}</Text>
@@ -648,7 +645,7 @@ export default function AdminDashboard() {
         <View style={s.statsGrid}>
           <View style={s.statsCard}>
             <View style={[s.statsIcon, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="receipt" size={18} color="#D97706" />
+              <Ionicons name="receipt" size={14} color="#D97706" />
             </View>
             <Text style={s.statsLabel}>Pedidos Hoje</Text>
             <Text style={s.statsNumber}>{stats.total}</Text>
@@ -657,7 +654,7 @@ export default function AdminDashboard() {
 
           <View style={s.statsCard}>
             <View style={[s.statsIcon, { backgroundColor: '#FFEDD5' }]}>
-              <Ionicons name="hourglass" size={18} color={COLORS.secondary} />
+              <Ionicons name="hourglass" size={14} color={COLORS.secondary} />
             </View>
             <Text style={s.statsLabel}>Pendentes</Text>
             <Text style={[s.statsNumber, { color: COLORS.secondary }]}>{stats.pending}</Text>
@@ -666,7 +663,7 @@ export default function AdminDashboard() {
 
           <View style={s.statsCard}>
             <View style={[s.statsIcon, { backgroundColor: '#DBEAFE' }]}>
-              <Ionicons name="restaurant" size={18} color="#2563EB" />
+              <Ionicons name="restaurant" size={14} color="#2563EB" />
             </View>
             <Text style={s.statsLabel}>Na Cozinha</Text>
             <Text style={[s.statsNumber, { color: '#2563EB' }]}>{stats.preparing}</Text>
@@ -675,10 +672,10 @@ export default function AdminDashboard() {
 
           <View style={s.statsCard}>
             <View style={[s.statsIcon, { backgroundColor: '#DCFCE7' }]}>
-              <Ionicons name="trending-up" size={18} color="#15803D" />
+              <Ionicons name="trending-up" size={14} color="#15803D" />
             </View>
             <Text style={s.statsLabel}>Faturamento</Text>
-            <Text style={[s.statsNumber, { color: '#15803D', fontSize: 16 }]}>
+            <Text style={[s.statsNumber, { color: '#15803D', fontSize: 17 }]} numberOfLines={1}>
               R$ {stats.revenue.toFixed(2).replace('.', ',')}
             </Text>
             <Text style={s.statsDetail}>Pedidos finalizados</Text>
@@ -697,9 +694,6 @@ export default function AdminDashboard() {
       >
         <View style={s.modalContainer}>
           <View style={s.modalHeader}>
-            <View style={s.modalHeaderIconBg}>
-              <Ionicons name="calendar" size={20} color={COLORS.primary} />
-            </View>
             <View style={{ flex: 1 }}>
               <Text style={s.modalTitle}>Horários de Funcionamento</Text>
               <Text style={s.modalSubtitle}>Abertura e fechamento automatizados</Text>
@@ -848,9 +842,6 @@ export default function AdminDashboard() {
       >
         <View style={[s.modalContainer, { maxHeight: 320 }]}>
           <View style={s.modalHeader}>
-            <View style={[s.modalHeaderIconBg, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="cash" size={20} color={COLORS.primary} />
-            </View>
             <View style={{ flex: 1 }}>
               <Text style={s.modalTitle}>Taxa de Entrega</Text>
               <Text style={s.modalSubtitle}>Ajuste o valor padrão da taxa de delivery</Text>
@@ -860,7 +851,7 @@ export default function AdminDashboard() {
             </Pressable>
           </View>
 
-            <View style={{ padding: 18 }}>
+            <View style={{ padding: 14 }}>
               <Text style={s.inputLabel}>Valor da Taxa (R$):</Text>
               <TextInput
                 style={[s.timeInput, { marginTop: 6, fontSize: 18, textAlign: 'center' }]}
@@ -870,7 +861,7 @@ export default function AdminDashboard() {
                 placeholder="3.00"
               />
 
-              <View style={{ marginTop: 16 }}>
+              <View style={{ marginTop: 12 }}>
                 <Pressable
                   style={[
                     s.feeToggleBadgeBtn,
@@ -1029,7 +1020,7 @@ const s = StyleSheet.create({
 
   scrollContent: {
     padding: 16,
-    paddingBottom: 48,
+    paddingBottom: 24,
   },
 
   errorBanner: {
@@ -1073,22 +1064,18 @@ const s = StyleSheet.create({
   // Card de Gestão de Horários
   sectionCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 10,
   },
   cardHeaderLeft: {
     flexDirection: 'row',
@@ -1107,7 +1094,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: COLORS.text,
   },
@@ -1121,7 +1108,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    minHeight: 36,
     borderRadius: 10,
     backgroundColor: '#FEF8EC',
     borderWidth: 1,
@@ -1136,15 +1123,15 @@ const s = StyleSheet.create({
   badgePillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
+    gap: 6,
+    marginBottom: 10,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
   },
@@ -1198,9 +1185,9 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BFDBFE',
     borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 12,
+    paddingHorizontal: 10,
+    minHeight: 36,
+    marginBottom: 10,
   },
   resetAutoBannerText: {
     fontSize: 11,
@@ -1210,16 +1197,17 @@ const s = StyleSheet.create({
 
   actionRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   actionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 4,
     height: 40,
-    borderRadius: 12,
+    paddingHorizontal: 4,
+    borderRadius: 10,
     borderWidth: 1,
   },
   btnDanger: {
@@ -1251,39 +1239,44 @@ const s = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    rowGap: 8,
   },
   statsCard: {
-    width: '48%',
+    width: '48.8%',
     backgroundColor: COLORS.white,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
+    position: 'relative',
   },
   statsIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
   },
   statsLabel: {
     fontSize: 11,
     fontWeight: '600',
     color: COLORS.textSecondary,
+    paddingRight: 28,
   },
   statsNumber: {
     fontSize: 20,
     fontWeight: '900',
     color: COLORS.text,
-    marginVertical: 2,
+    marginTop: 2,
   },
   statsDetail: {
-    fontSize: 10,
-    color: COLORS.textMuted,
+    fontSize: 11,
+    color: COLORS.textSecondary,
   },
 
   // Menu List iFood Partner
@@ -1429,21 +1422,22 @@ const s = StyleSheet.create({
   },
   sheet: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     overflow: 'hidden',
   },
   modalContainer: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     maxHeight: '88%',
     paddingBottom: 24,
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
     gap: 10,
@@ -1467,14 +1461,17 @@ const s = StyleSheet.create({
     marginTop: 1,
   },
   modalCloseBtn: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalScroll: {
-    paddingHorizontal: 18,
-    paddingTop: 14,
+    paddingHorizontal: 14,
+    paddingTop: 12,
   },
   modalFormGroup: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   modalSectionLabel: {
     fontSize: 11,
@@ -1485,7 +1482,7 @@ const s = StyleSheet.create({
   },
   timeInputRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
   },
   timeInputCol: {
     flex: 1,
@@ -1497,8 +1494,8 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   timeInput: {
-    height: 44,
-    borderRadius: 12,
+    height: 42,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.backgroundElevated,
@@ -1514,9 +1511,10 @@ const s = StyleSheet.create({
     backgroundColor: '#FEF8EC',
     borderWidth: 1,
     borderColor: '#FCE8C3',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 16,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
   },
   autoSwitchTitle: {
     fontSize: 13,
@@ -1534,7 +1532,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: '#F5F2ED',
   },
@@ -1554,8 +1552,9 @@ const s = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   dayStatusToggle: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    minHeight: 30,
+    justifyContent: 'center',
     borderRadius: 6,
   },
   dayToggleOpen: {
@@ -1565,7 +1564,7 @@ const s = StyleSheet.create({
     backgroundColor: '#FEE2E2',
   },
   dayStatusText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
   dayTextOpen: {
@@ -1581,7 +1580,7 @@ const s = StyleSheet.create({
   },
   miniTimeInput: {
     width: 62,
-    height: 34,
+    height: 36,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -1608,9 +1607,9 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.backgroundElevated,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
-    padding: 12,
-    marginVertical: 12,
+    borderRadius: 10,
+    padding: 10,
+    marginVertical: 10,
   },
   infoNoticeText: {
     flex: 1,
@@ -1621,9 +1620,9 @@ const s = StyleSheet.create({
 
   modalFooter: {
     flexDirection: 'row',
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    gap: 10,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    gap: 8,
   },
   modalCancelBtn: {
     flex: 1,
@@ -1660,7 +1659,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
+    minHeight: 40,
     borderRadius: 10,
     borderWidth: 1,
   },
