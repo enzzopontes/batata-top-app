@@ -149,7 +149,7 @@ export default function AdminFeedbacks() {
     <View style={[s.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={s.header}>
-        <Pressable onPress={() => router.back()} style={s.backBtn} hitSlop={8}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={8}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
         <View style={{ flex: 1 }}>

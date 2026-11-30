@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AdminDashboardSkeleton } from '../../components/Skeleton';
 import { ThemedAlertHost } from '../../components/ThemedAlert';
+import AdminTabBar from '../../components/admin/AdminTabBar';
 import { getEffectiveSession, subscribeAuthUiChange } from '../../utils/authSession';
 import { isAdminUser, checkIsAdmin } from '../../utils/isAdmin';
 import { COLORS } from '../../constants/theme';
@@ -74,12 +75,15 @@ export default function AdminLayout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.backgroundElevated }}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: COLORS.backgroundElevated },
-        }}
-      />
+      <View style={{ flex: 1 }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: COLORS.backgroundElevated },
+          }}
+        />
+      </View>
+      <AdminTabBar />
       <ThemedAlertHost />
     </View>
   );

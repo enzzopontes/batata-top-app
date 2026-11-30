@@ -601,7 +601,7 @@ export default function AdminImagens() {
     <View style={[s.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={s.header}>
-        <Pressable onPress={() => router.back()} style={s.backBtn} hitSlop={10}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1 }}>

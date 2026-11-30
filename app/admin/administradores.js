@@ -228,7 +228,7 @@ export default function AdminAdministradores() {
     <View style={s.container}>
       {/* Header — padrão iFood Partner com paleta Batata Top */}
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} style={s.backBtn} hitSlop={10}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
         </Pressable>
         <View style={s.headerTitleContainer}>

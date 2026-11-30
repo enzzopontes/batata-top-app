@@ -69,6 +69,17 @@ function checkShouldBeOpen(openTime = '10:00', closeTime = '22:30', weeklySchedu
   }
 }
 
+const QUICK_LINKS = [
+  { label: 'Cardápio', href: '/admin/produtos', icon: 'fast-food', color: COLORS.secondary, bg: '#FEE2E2' },
+  { label: 'Caixa', href: '/admin/caixa', icon: 'cash', color: '#15803D', bg: '#DCFCE7' },
+  { label: 'Cupons', href: '/admin/cupons', icon: 'pricetag', color: '#9333EA', bg: '#F3E8FF' },
+  { label: 'Campanhas', href: '/admin/campanhas', icon: 'megaphone', color: '#D97706', bg: '#FEF3C7' },
+  { label: 'Fotos', href: '/admin/imagens', icon: 'images', color: '#2563EB', bg: '#EFF6FF' },
+  { label: 'Promoções', href: '/admin/promocoes', icon: 'flame', color: COLORS.secondary, bg: '#FFEDD5' },
+  { label: 'Avaliações', href: '/admin/feedbacks', icon: 'star', color: '#CA8A04', bg: '#FEF9C3' },
+  { label: 'Equipe', href: '/admin/administradores', icon: 'shield-checkmark', color: '#4F46E5', bg: '#EEF2FF' },
+];
+
 export default function AdminDashboard() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -433,28 +444,26 @@ export default function AdminDashboard() {
 
   return (
     <View style={s.container}>
-      {/* Top Header iFood Partner Style */}
-      <View style={[s.header, { paddingTop: insets.top + 10 }]}>
-        <View style={s.headerTopRow}>
-          <Pressable onPress={() => router.back()} style={s.backBtn} hitSlop={8}>
+      {/* Header compacto (1 linha) */}
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <View style={s.headerTitleRow}>
+          <Pressable
+            onPress={() => router.back()}
+            style={s.backBtn}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+          >
             <Ionicons name="arrow-back" size={22} color={COLORS.text} />
           </Pressable>
-
-          <View style={s.partnerBadge}>
-            <Ionicons name="storefront" size={13} color={COLORS.primary} />
+          <View style={{ flex: 1 }}>
             <Text style={s.partnerBadgeText}>PORTAL DO PARCEIRO</Text>
-          </View>
-        </View>
-
-        <View style={s.headerTitleRow}>
-          <View>
-            <Text style={s.headerTitle}>Painel Administrativo</Text>
-            <Text style={s.headerSubtitle}>Controle de loja, pedidos e catálogo</Text>
+            <Text style={s.headerTitle} numberOfLines={1}>Painel Admin</Text>
           </View>
           <View style={[s.liveIndicator, isOpen ? s.liveOpen : s.liveClosed]}>
             <View style={[s.pulseDot, isOpen ? s.pulseDotOpen : s.pulseDotClosed]} />
             <Text style={[s.liveText, isOpen ? s.liveTextOpen : s.liveTextClosed]}>
-              {isOpen ? 'LOJA ONLINE' : 'FECHADA'}
+              {isOpen ? 'ABERTA' : 'FECHADA'}
             </Text>
           </View>
         </View>
@@ -475,6 +484,49 @@ export default function AdminDashboard() {
             </Pressable>
           </View>
         )}
+
+        {/* Acesso rápido: Pedidos em destaque + atalhos (topo da tela) */}
+        <Pressable
+          style={[s.ordersHero, stats.pending > 0 && s.ordersHeroAlert]}
+          onPress={() => router.push('/admin/pedidos')}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir gestor de pedidos"
+        >
+          <View style={s.ordersHeroIcon}>
+            <Ionicons name="receipt" size={22} color={stats.pending > 0 ? COLORS.white : COLORS.text} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[s.ordersHeroTitle, stats.pending > 0 && { color: COLORS.white }]}>
+              {stats.pending > 0
+                ? `${stats.pending} ${stats.pending === 1 ? 'pedido novo' : 'pedidos novos'}`
+                : 'Gestor de Pedidos'}
+            </Text>
+            <Text style={[s.ordersHeroSub, stats.pending > 0 && { color: 'rgba(255,255,255,0.9)' }]}>
+              {stats.preparing} na cozinha • {stats.total} hoje
+            </Text>
+          </View>
+          <View style={[s.ordersHeroCta, stats.pending > 0 && s.ordersHeroCtaAlert]}>
+            <Text style={[s.ordersHeroCtaText, stats.pending > 0 && { color: COLORS.secondary }]}>Abrir</Text>
+            <Ionicons name="arrow-forward" size={14} color={stats.pending > 0 ? COLORS.secondary : COLORS.text} />
+          </View>
+        </Pressable>
+
+        <View style={s.quickGrid}>
+          {QUICK_LINKS.map((q) => (
+            <Pressable
+              key={q.href}
+              style={s.quickItem}
+              onPress={() => router.push(q.href)}
+              accessibilityRole="button"
+              accessibilityLabel={q.label}
+            >
+              <View style={[s.quickIcon, { backgroundColor: q.bg }]}>
+                <Ionicons name={q.icon} size={20} color={q.color} />
+              </View>
+              <Text style={s.quickLabel} numberOfLines={1}>{q.label}</Text>
+            </Pressable>
+          ))}
+        </View>
 
         {/* Card de Gestão de Horários & Status */}
         <View style={s.sectionCard}>
@@ -633,125 +685,6 @@ export default function AdminDashboard() {
           </View>
         </View>
 
-        {/* Menu de Operações iFood Partner */}
-        <View style={s.menuList}>
-          <Text style={s.menuSectionTitle}>OPERAÇÕES & GESTÃO</Text>
-
-          {/* Pedidos */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/pedidos')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="receipt" size={20} color={COLORS.primary} />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <View style={s.menuItemTitleRow}>
-                <Text style={s.menuItemTitle}>Gerenciar Pedidos</Text>
-                {stats.pending > 0 && (
-                  <View style={s.badgeCounter}>
-                    <Text style={s.badgeCounterText}>{stats.pending}</Text>
-                  </View>
-                )}
-              </View>
-              <Text style={s.menuItemDesc}>Visualize pedidos, mude status e despache entregas</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Produtos */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/produtos')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#FEE2E2' }]}>
-              <Ionicons name="fast-food" size={20} color={COLORS.secondary} />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Cardápio & Produtos</Text>
-              <Text style={s.menuItemDesc}>Cadastre pratos, altere valores e disponibilidades</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Cupons */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/cupons')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#F3E8FF' }]}>
-              <Ionicons name="pricetag" size={20} color="#9333EA" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Cupons de Desconto</Text>
-              <Text style={s.menuItemDesc}>Crie códigos promocionais, limites e descontos</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Campanhas Push */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/campanhas')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="megaphone" size={20} color="#D97706" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Campanhas & Push</Text>
-              <Text style={s.menuItemDesc}>Notificações em massa com cupom e prévia da notificação</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Imagens */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/imagens')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#EFF6FF' }]}>
-              <Ionicons name="images" size={20} color="#2563EB" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Gerenciar Fotos</Text>
-              <Text style={s.menuItemDesc}>Upload instantâneo de banners e fotos de pratos</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Gestão Financeira */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/caixa')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#DCFCE7' }]}>
-              <Ionicons name="cash" size={20} color="#15803D" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Caixa & Financeiro</Text>
-              <Text style={s.menuItemDesc}>Histórico de faturamento diário, métodos e métricas</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Promoções */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/promocoes')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#FFEDD5' }]}>
-              <Ionicons name="megaphone" size={20} color={COLORS.secondary} />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Promoções em Destaque</Text>
-              <Text style={s.menuItemDesc}>Defina o prato da semana e banner promocional</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Feedbacks */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/feedbacks')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#FEF9C3' }]}>
-              <Ionicons name="star" size={20} color="#CA8A04" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Avaliações dos Clientes</Text>
-              <Text style={s.menuItemDesc}>Notas médias, elogios e comentários recebidos</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-
-          {/* Administradores */}
-          <Pressable style={s.menuItemCard} onPress={() => router.push('/admin/administradores')}>
-            <View style={[s.menuItemIcon, { backgroundColor: '#EEF2FF' }]}>
-              <Ionicons name="shield-checkmark" size={20} color="#4F46E5" />
-            </View>
-            <View style={s.menuItemTextCol}>
-              <Text style={s.menuItemTitle}>Permissões & Equipe</Text>
-              <Text style={s.menuItemDesc}>Adicione e controle e-mails com acesso admin</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-          </Pressable>
-        </View>
       </ScrollView>
 
       {/* Modal: Horários de Funcionamento (Business Hours) */}
@@ -1004,7 +937,7 @@ const s = StyleSheet.create({
   header: {
     backgroundColor: COLORS.white,
     paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
@@ -1015,8 +948,11 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   backBtn: {
-    padding: 6,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#F5F2ED',
   },
   partnerBadge: {
@@ -1039,11 +975,10 @@ const s = StyleSheet.create({
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
+    gap: 12,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '800',
     color: COLORS.text,
   },
@@ -1352,6 +1287,82 @@ const s = StyleSheet.create({
   },
 
   // Menu List iFood Partner
+  ordersHero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.primary,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
+  },
+  ordersHeroAlert: {
+    backgroundColor: COLORS.secondary,
+  },
+  ordersHeroIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ordersHeroTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  ordersHeroSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(31,27,22,0.75)',
+    marginTop: 2,
+  },
+  ordersHeroCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  ordersHeroCtaAlert: {
+    backgroundColor: COLORS.white,
+  },
+  ordersHeroCtaText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 8,
+    marginBottom: 16,
+  },
+  quickItem: {
+    width: '25%',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  quickIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  quickLabel: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
   menuList: {
     gap: 10,
   },

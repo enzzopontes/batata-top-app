@@ -278,7 +278,7 @@ export default function AdminCampanhas() {
     <View style={[s.container, { paddingTop: insets.top }]}>
       {/* Top Bar */}
       <View style={s.topBar}>
-        <Pressable onPress={() => router.back()} style={s.backBtn}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
           <Ionicons name="arrow-back" size={24} color={THEME.textDark} />
         </Pressable>
         <Text style={s.topBarTitle}>Campanhas Push</Text>

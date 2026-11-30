@@ -471,14 +471,14 @@ export default function AdminPedidos() {
   const cfg = (status) => STATUS_CONFIG[status] || STATUS_CONFIG.pending;
 
   return (
-    <View style={[s.container, { paddingBottom: insets.bottom }]}>
+    <View style={s.container}>
       {/* Header iFood Gestor */}
       <View style={[s.header, { paddingTop: Math.max(insets.top, 12) + 6 }]}>
         <View style={s.headerTopRow}>
           <Pressable
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.back();
+              (router.canGoBack() ? router.back() : router.replace('/admin'));
             }}
             style={s.backBtn}
             hitSlop={8}
