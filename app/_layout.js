@@ -755,7 +755,8 @@ function BottomTabBar({ onHeightChange }) {
     pathname.includes('welcome') ||
     pathname.includes('location') ||
     pathname.includes('cupons') ||
-    pathname.includes('payments')
+    pathname.includes('payments') ||
+    pathname.startsWith('/admin')
   ) return null;
 
   const tabs = [
