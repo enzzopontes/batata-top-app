@@ -35,7 +35,9 @@ async function callBackend(path, body, method = 'POST', timeoutMs = 18000) {
 
     // Se o backend respondeu com erro ou success false
     if (!response.ok || !data.success) {
-      console.log(`[mercadoPago] Erro em "${path}":`, data.error || response.status);
+      if (__DEV__) {
+        console.log(`[mercadoPago] Erro em "${path}":`, data.error || response.status);
+      }
       return {
         success: false,
         httpStatus: response.status,
