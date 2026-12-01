@@ -7,6 +7,7 @@ import { ensureLegacyMigration } from './legacyMigration';
 
 const ENCRYPTION_KEY_NAME = 'batatatop_secure_aes_gcm_key';
 let keyPromise = null;
+const webMemoryStore = new Map();
 
 // Fila de operações por chave para garantir execução estritamente sequencial (FIFO)
 // e evitar concorrência entre leitura/escrita (ex: refresh de token vs render de tela).
@@ -202,7 +203,7 @@ export const LargeSecureStore = {
       await ensureLegacyMigration();
 
       if (Platform.OS === 'web') {
-        return AsyncStorage.getItem(key);
+        return webMemoryStore.get(key) ?? null;
       }
 
       try {
@@ -295,14 +296,13 @@ export const LargeSecureStore = {
       await ensureLegacyMigration();
 
       if (Platform.OS === 'web') {
-        await AsyncStorage.setItem(key, value);
+        webMemoryStore.set(key, value);
         return true;
       }
 
       try {
         const aesKey = await getOrCreateEncryptionKey();
         if (!aesKey) {
-          await AsyncStorage.removeItem(`enc_${key}`).catch(() => {});
           return false;
         }
 
@@ -330,7 +330,8 @@ export const LargeSecureStore = {
   removeItem(key) {
     return withKeyLock(key, async () => {
       if (Platform.OS === 'web') {
-        return AsyncStorage.removeItem(key);
+        webMemoryStore.delete(key);
+        return;
       }
       await AsyncStorage.multiRemove([`enc_${key}`, key]).catch(() => {});
     });

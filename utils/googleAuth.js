@@ -23,12 +23,11 @@ try {
   if (gSignin && gSignin.GoogleSignin) {
     GoogleSignin = gSignin.GoogleSignin;
     statusCodes = { ...statusCodes, ...(gSignin.statusCodes || {}) };
-    GoogleSignin.configure({
-      webClientId:
-        process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
-        '620439334147-48i6mgc0ois3a83tppme6pkd7thii358.apps.googleusercontent.com',
-    });
-    isNativeGoogleAvailable = true;
+    const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+    if (webClientId) {
+      GoogleSignin.configure({ webClientId });
+      isNativeGoogleAvailable = true;
+    }
   }
 } catch (nativeErr) {
   // TurboModule nativo não está presente no binário (Expo Go ou dev client sem o módulo nativo compilado)
@@ -105,13 +104,13 @@ export async function signInWithNativeGoogle() {
     });
 
     if (error) {
-      console.error('❌ [GoogleAuth] Erro signInWithIdToken do Supabase:', error);
+      if (__DEV__) console.error('❌ [GoogleAuth] Erro signInWithIdToken do Supabase:', error);
       throw error;
     }
 
     return await finalizeLoginSession(data.session);
   } catch (err) {
-    console.error('❌ [GoogleAuth] Erro ao autenticar no Supabase:', err);
+    if (__DEV__) console.error('❌ [GoogleAuth] Erro ao autenticar no Supabase:', err);
     return {
       success: false,
       error: err.message || 'Falha ao autenticar conta Google no Supabase.',
@@ -172,7 +171,7 @@ export async function signInWithSocial(provider = 'google') {
     });
 
     if (error) {
-      console.error('❌ [GoogleAuth] Erro signInWithOAuth:', error);
+      if (__DEV__) console.error('❌ [GoogleAuth] Erro signInWithOAuth:', error);
       throw error;
     }
     if (!data?.url) throw new Error('Não foi possível obter a URL de autorização do Google.');
@@ -200,28 +199,21 @@ export async function signInWithSocial(provider = 'google') {
       throw new Error(params.error_description || params.error || 'Erro na autenticação.');
     }
 
-    let session = null;
-
-    if (params.code) {
-      const { data: codeData, error: codeError } = await supabase.auth.exchangeCodeForSession(params.code);
-      if (codeError) throw codeError;
-      session = codeData.session;
-    } else if (params.access_token && params.refresh_token) {
-      const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
-        access_token: params.access_token,
-        refresh_token: params.refresh_token,
-      });
-      if (sessionError) throw sessionError;
-      session = sessionData.session;
-    } else {
-      // Fallback
-      const { data: currentSession } = await supabase.auth.getSession();
-      session = currentSession.session;
+    if (params.access_token || params.refresh_token) {
+      throw new Error('Fluxo OAuth implícito não permitido.');
     }
+
+    if (!params.code) {
+      throw new Error('Código de autorização OAuth ausente no retorno.');
+    }
+
+    const { data: codeData, error: codeError } = await supabase.auth.exchangeCodeForSession(params.code);
+    if (codeError) throw codeError;
+    const session = codeData.session;
 
     return await finalizeLoginSession(session);
   } catch (err) {
-    console.error(`Erro em signInWithSocial (${provider}):`, err);
+    if (__DEV__) console.error(`Erro em signInWithSocial (${provider}):`, err);
     return {
       success: false,
       error: err.message || `Falha ao autenticar com ${provider}. Tente novamente.`,

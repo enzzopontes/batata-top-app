@@ -244,7 +244,7 @@ export async function chargeWithSavedCard({
 }) {
   const tokenResult = await tokenizeSavedCardCvv({ cardId, securityCode });
   if (!tokenResult.success) {
-    return { success: false, error: tokenResult.error };
+    return { success: false, code: tokenResult.code, error: tokenResult.error };
   }
 
   return createCardPayment({

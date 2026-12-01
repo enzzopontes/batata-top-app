@@ -8,8 +8,8 @@ function getStorageKey() {
   const url = envObj['EXPO_PUBLIC_SUPABASE_URL'] || '';
   const hostMatch = String(url).match(/^https?:\/\/([^/:]+)/);
   const hostname = hostMatch ? hostMatch[1] : String(url).split('/')[0] || '';
-  const prefix = hostname.split('.')[0] || 'eucwoxjmjfqylyrqunwk';
-  return `sb-${prefix}-auth-token`;
+  const prefix = hostname.split('.')[0];
+  return prefix ? `sb-${prefix}-auth-token` : null;
 }
 
 let migrationPromise = null;
@@ -72,42 +72,61 @@ async function _runMigrationLogic() {
 
   // 2. Flag 'true': usuário estava em soft-logout na versão legada
   if (softLogoutVal === 'true') {
-    const rawSession = await AsyncStorage.getItem(storageKey);
-    if (rawSession) {
-      try {
-        const sessionObj = JSON.parse(rawSession);
-        const user = sessionObj?.user;
-        if (user) {
-          const email = user.email || '';
-          let name = user.user_metadata?.full_name || user.user_metadata?.name;
-          if (!name) {
-            name = email ? email.split('@')[0] : 'Cliente';
-          }
-
-          let provider = existingSavedUser?.provider;
-          if (!provider) {
-            provider = user.app_metadata?.provider || (email ? 'email' : 'phone');
-          }
-
-          const newSavedUser = { name, email, provider };
-          await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(newSavedUser));
+    const keysToPurge = new Set();
+    if (storageKey) {
+      keysToPurge.add(storageKey);
+    } else {
+      const allKeys = await AsyncStorage.getAllKeys().catch(() => []);
+      for (const k of allKeys) {
+        if (/^(?:enc_)?sb-[a-z0-9-]+-auth-token$/i.test(k)) {
+          keysToPurge.add(k.replace(/^enc_/, ''));
         }
-      } catch {
-        // Se a sessão no storage não for JSON válido, segue para expurgo
       }
     }
 
-    // Expurga AsyncStorage[storageKey] E enc_[storageKey]
-    await AsyncStorage.multiRemove([storageKey, `enc_${storageKey}`]);
+    let allPurged = true;
+    for (const targetKey of keysToPurge) {
+      const rawSession = await AsyncStorage.getItem(targetKey);
+      if (rawSession) {
+        try {
+          const sessionObj = JSON.parse(rawSession);
+          const user = sessionObj?.user;
+          if (user) {
+            const email = user.email || '';
+            let name = user.user_metadata?.full_name || user.user_metadata?.name;
+            if (!name) {
+              name = email ? email.split('@')[0] : 'Cliente';
+            }
 
-    // Lê de volta para confirmar que sumiu
-    const [checkRaw, checkEnc] = await Promise.all([
-      AsyncStorage.getItem(storageKey),
-      AsyncStorage.getItem(`enc_${storageKey}`),
-    ]);
+            let provider = existingSavedUser?.provider;
+            if (!provider) {
+              provider = user.app_metadata?.provider || (email ? 'email' : 'phone');
+            }
+
+            const newSavedUser = { name, email, provider };
+            await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(newSavedUser));
+          }
+        } catch {
+          // Se a sessão no storage não for JSON válido, segue para expurgo
+        }
+      }
+
+      // Expurga AsyncStorage[targetKey] E enc_[targetKey]
+      await AsyncStorage.multiRemove([targetKey, `enc_${targetKey}`]);
+
+      // Lê de volta para confirmar que sumiu
+      const [checkRaw, checkEnc] = await Promise.all([
+        AsyncStorage.getItem(targetKey),
+        AsyncStorage.getItem(`enc_${targetKey}`),
+      ]);
+
+      if (checkRaw || checkEnc) {
+        allPurged = false;
+      }
+    }
 
     // Só remove a flag se confirmar que sumiu de ambos
-    if (!checkRaw && !checkEnc) {
+    if (allPurged) {
       await AsyncStorage.removeItem(LEGACY_SOFT_LOGOUT_KEY);
     } else {
       console.error('[legacyMigration] Falha ao confirmar expurgo da sessão legada. Flag mantida.');

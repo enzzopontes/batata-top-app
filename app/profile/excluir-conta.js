@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -58,6 +58,9 @@ export default function ExcluirConta() {
   const router = useRouter();
   const [reason, setReason] = useState('');
   const [confirmText, setConfirmText] = useState('');
+  // Reautenticação (servidor exige senha recente para contas com e-mail+senha)
+  const [password, setPassword] = useState('');
+  const [needsPassword, setNeedsPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [protocol, setProtocol] = useState('');
   const [usedFallbackRpc, setUsedFallbackRpc] = useState(false);
@@ -69,7 +72,22 @@ export default function ExcluirConta() {
   }));
 
   const isConfirmed = confirmText.trim().toUpperCase() === 'EXCLUIR';
-  const canSubmit = isConfirmed && !submitting;
+  const canSubmit = isConfirmed && !submitting && (!needsPassword || password.length > 0);
+
+  useEffect(() => {
+    let active = true;
+    getEffectiveSession()
+      .then((s) => {
+        const providers = s?.user?.app_metadata?.providers;
+        if (active && Array.isArray(providers) && providers.includes('email')) {
+          setNeedsPassword(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const completed = Boolean(protocol);
 
   async function requestDeletionViaRpc(trimmedReason, email) {
@@ -116,6 +134,7 @@ export default function ExcluirConta() {
             identifier: userEmail,
             reason: trimmedReason,
             source: 'app',
+            ...(password ? { password } : {}),
           }),
         });
 
@@ -123,8 +142,16 @@ export default function ExcluirConta() {
 
         if (response.ok && data?.success) {
           resolvedProtocol = extractProtocol(data);
-        } else if (response.status >= 500 || response.status === 404) {
+        } else if ((response.status >= 500 && response.status !== 503) || response.status === 404) {
           shouldFallbackToRpc = true;
+        } else if (data?.code === 'reauth_required') {
+          setNeedsPassword(true);
+          showErrorAlert(
+            needsPassword
+              ? 'Senha incorreta. Confira e tente novamente.'
+              : 'Por segurança, saia da conta, entre novamente e tente excluir logo em seguida.'
+          );
+          return;
         } else {
           showErrorAlert(data?.error || 'Não foi possível processar a exclusão da conta.');
           return;
@@ -304,6 +331,24 @@ export default function ExcluirConta() {
                 editable={!submitting}
               />
             </View>
+
+            {needsPassword ? (
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Sua senha (confirma que é você)</Text>
+                <TextInput
+                  style={s.input}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Senha da conta"
+                  placeholderTextColor={COLORS.textMuted}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  textContentType="password"
+                  editable={!submitting}
+                />
+              </View>
+            ) : null}
 
             <View style={s.fieldGroup}>
               <Text style={s.fieldLabel}>Digite EXCLUIR para confirmar</Text>

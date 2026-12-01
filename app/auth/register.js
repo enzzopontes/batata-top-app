@@ -19,6 +19,9 @@ import { SHADOWS } from '../../constants/theme';
 import { ThemedAlertHost, showThemedAlert } from '../../components/ThemedAlert';
 import { signInWithGoogle } from '../../utils/googleAuth';
 
+const SUPABASE_URL = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
+const LOGO_URL = SUPABASE_URL ? `${SUPABASE_URL}/storage/v1/object/public/logo/logo.png` : null;
+
 const getSignUpErrorMessage = (error) => {
   const code = String(error?.code || '').toLowerCase();
   const message = String(error?.message || '').toLowerCase();
@@ -46,7 +49,7 @@ const getSignUpErrorMessage = (error) => {
     (message.includes('password') &&
       (message.includes('weak') || message.includes('short') || message.includes('least')))
   ) {
-    return 'A senha escolhida é muito fraca. Use uma senha mais forte com pelo menos 6 caracteres.';
+    return 'A senha escolhida é muito fraca. Use uma senha mais forte com pelo menos 8 caracteres.';
   }
 
   if (
@@ -102,8 +105,8 @@ export default function RegisterScreen() {
       return;
     }
 
-    if (password.length < 6) {
-      showThemedAlert('Erro', 'A senha deve ter pelo menos 6 caracteres.');
+    if (password.length < 8) {
+      showThemedAlert('Erro', 'A senha deve ter pelo menos 8 caracteres.');
       return;
     }
 
@@ -156,11 +159,13 @@ export default function RegisterScreen() {
           </TouchableOpacity>
 
           <View style={styles.header}>
-            <Image
-              source={{ uri: 'https://eucwoxjmjfqylyrqunwk.supabase.co/storage/v1/object/public/logo/logo.png' }}
-              style={styles.logo}
-              resizeMode="contain"
-            />
+            {LOGO_URL ? (
+              <Image
+                source={{ uri: LOGO_URL }}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            ) : null}
             <Text style={styles.title}>Criar Conta</Text>
             <Text style={styles.subtitle}>Cadastre-se para começar a acumular pontos e receber ofertas exclusivas.</Text>
           </View>
@@ -195,7 +200,7 @@ export default function RegisterScreen() {
               <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}

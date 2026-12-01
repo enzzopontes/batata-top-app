@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../supabaseConfig';
-import { useCart } from '../../utils/cartStore';
+import { useCart, cartStore } from '../../utils/cartStore';
+import { resolveProductPrice } from '../../hooks/useProdutos';
 import { getEffectiveSession, subscribeAuthUiChange } from '../../utils/authSession';
 import { requestAuthSheet } from '../../utils/authSheetRequest';
 import { getSelectedAddressId } from '../../utils/addressVerification';
@@ -91,6 +92,12 @@ const KNOWN_SAFE_PTBR_ERRORS = new Set([
   'Erro de conexão com o serviço de pagamento. Tente novamente.',
 ]);
 
+const PAYMENT_UNAVAILABLE_CODES = new Set(['payment_config_error', 'payment_gateway_error']);
+
+function isPaymentServiceUnavailable(result: any): boolean {
+  return typeof result?.code === 'string' && PAYMENT_UNAVAILABLE_CODES.has(result.code);
+}
+
 function getSafePaymentErrorMessage(result: any, fallback: string): string {
   const code = typeof result?.code === 'string' ? result.code : '';
   const rawError = typeof result?.error === 'string' ? result.error.trim() : '';
@@ -175,6 +182,9 @@ export function formatPhone(value: string): string {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+const STORE_STATUS_UNAVAILABLE_MESSAGE =
+  'Não foi possível verificar se a loja está aberta. Verifique a conexão e tente novamente.';
+
 export function useCheckoutFlow() {
   const router = useRouter();
   const { items, total: totalCents, add: addToCart, remove: removeFromCart, updateQty, clear: clearCart, coupon, setCoupon } = useCart();
@@ -219,6 +229,13 @@ export function useCheckoutFlow() {
   const [isPromoActive, setIsPromoActive] = useState(false);
   const [isStoreOpen, setIsStoreOpen] = useState<boolean>(true);
   const storeStatusRef = useRef<any>(null);
+  // D-01: leitura de store_settings falhou -> nao da pra afirmar se a loja esta aberta. Bloqueia finalizar.
+  const [storeStatusUnavailable, setStoreStatusUnavailable] = useState(false);
+  const storeStatusUnavailableRef = useRef(false);
+  const [storeStatusRetrying, setStoreStatusRetrying] = useState(false);
+  // Itens do carrinho indisponiveis (cartItemIds) apos revalidar no banco ao abrir o checkout.
+  const [unavailableCartItemIds, setUnavailableCartItemIds] = useState<string[]>([]);
+  const [unavailableCartItemNames, setUnavailableCartItemNames] = useState<string[]>([]);
 
   // Payment
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
@@ -378,6 +395,40 @@ export function useCheckoutFlow() {
   }, [selectedInstallment, baseTotal]);
 
   // Load dynamic delivery fee from store_settings
+  const applySettingValueRef = useRef<(val: any) => void>(() => {});
+  const loadStoreSettings = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('store_settings')
+        .select('setting_value')
+        .eq('setting_key', 'store_status')
+        .maybeSingle();
+      let val: any = data?.setting_value;
+      if (typeof val === 'string') {
+        try { val = JSON.parse(val); } catch { val = null; }
+      }
+      if (error || !val || typeof val !== 'object') {
+        throw error || new Error('store_status indisponivel');
+      }
+      applySettingValueRef.current(val);
+      return true;
+    } catch {
+      // Sem leitura confiavel: nao mantem isStoreOpen anterior nem assume taxa desligada.
+      storeStatusUnavailableRef.current = true;
+      setStoreStatusUnavailable(true);
+      return false;
+    }
+  }, []);
+
+  const retryStoreCheck = useCallback(async () => {
+    setStoreStatusRetrying(true);
+    try {
+      return await loadStoreSettings();
+    } finally {
+      setStoreStatusRetrying(false);
+    }
+  }, [loadStoreSettings]);
+
   useEffect(() => {
     const applySettingValue = (val: any) => {
       if (!val) return;
@@ -392,23 +443,17 @@ export function useCheckoutFlow() {
       setIsPromoActive(promoOn);
       storeStatusRef.current = val;
       setIsStoreOpen(evaluateStoreOpen(val));
+      storeStatusUnavailableRef.current = false;
+      setStoreStatusUnavailable(false);
     };
+    applySettingValueRef.current = applySettingValue;
 
-    (async () => {
-      try {
-        const { data } = await supabase
-          .from('store_settings')
-          .select('setting_value')
-          .eq('setting_key', 'store_status')
-          .maybeSingle();
-        applySettingValue(data?.setting_value);
-      } catch {
-        // fallback to DELIVERY_FEE
-      }
-    })();
+    loadStoreSettings();
 
     const scheduleInterval = setInterval(() => {
-      if (storeStatusRef.current) {
+      if (storeStatusUnavailableRef.current) {
+        loadStoreSettings();
+      } else if (storeStatusRef.current) {
         setIsStoreOpen(evaluateStoreOpen(storeStatusRef.current));
       }
     }, 30000);
@@ -428,7 +473,99 @@ export function useCheckoutFlow() {
       clearInterval(scheduleInterval);
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [loadStoreSettings]);
+
+  // D-01: revalida disponibilidade e preco dos itens da sacola contra o banco ao abrir o checkout.
+  // O servidor (create_order) continua sendo a palavra final; isto so evita surpresa no pagamento.
+  const cartSignature = items
+    .map((i: any) => `${i.cartItemId || i.id}|${(i.adicionais || []).map((a: any) => a.id).join(',')}`)
+    .join(';');
+  const revalidateReqRef = useRef(0);
+  useEffect(() => {
+    const snapshot: any[] = cartStore.getCart();
+    if (snapshot.length === 0) {
+      setUnavailableCartItemIds([]);
+      setUnavailableCartItemNames([]);
+      return;
+    }
+    const reqId = ++revalidateReqRef.current;
+    (async () => {
+      try {
+        const productIds = Array.from(new Set(snapshot.map((i) => String(i.id)).filter(Boolean)));
+        const addonIds = Array.from(
+          new Set(
+            snapshot.flatMap((i) => (i.adicionais || []).map((a: any) => String(a.id))).filter(Boolean)
+          )
+        );
+        const [productsRes, addonsRes]: any[] = await Promise.all([
+          supabase.from('products').select('id, name, price, category, available').in('id', productIds),
+          addonIds.length > 0
+            ? supabase.from('adicionais').select('id, name, price, available').in('id', addonIds)
+            : Promise.resolve({ data: [] as any[], error: null }),
+        ]);
+        if (reqId !== revalidateReqRef.current) return;
+        // Falha de leitura: nao bloqueia (servidor valida no create_order).
+        if (productsRes.error || addonsRes.error) return;
+
+        const promoCfg = storeStatusRef.current;
+        const productMap = new Map<string, any>((productsRes.data || []).map((p: any) => [String(p.id), p]));
+        const addonMap = new Map<string, any>((addonsRes.data || []).map((a: any) => [String(a.id), a]));
+
+        const badIds: string[] = [];
+        const badNames: string[] = [];
+        const changed: string[] = [];
+
+        for (const item of snapshot) {
+          const itemKey = item.cartItemId || item.id;
+          const label = String(item.nome || item.name || 'Item');
+          const prod = productMap.get(String(item.id));
+          const missingAddon = (item.adicionais || []).some((a: any) => {
+            const row = addonMap.get(String(a.id));
+            return !row || row.available === false;
+          });
+          if (!prod || prod.available === false || missingAddon) {
+            badIds.push(itemKey);
+            badNames.push(label);
+            continue;
+          }
+          const basePrice = resolveProductPrice(prod, promoCfg);
+          const unitBase = Number.isFinite(basePrice) ? Number(basePrice) : Number(prod.price) || 0;
+          const addonsCents = (item.adicionais || []).reduce((acc: number, a: any) => {
+            const row = addonMap.get(String(a.id));
+            const qty = Number(a.quantity || a.quantidade || 1) || 1;
+            return acc + Math.round((Number(row?.price) || 0) * 100) * qty;
+          }, 0);
+          const newCents = Math.round(unitBase * 100) + addonsCents;
+          const oldCents = Number(item.precoNum);
+          if (Number.isFinite(oldCents) && newCents > 0 && newCents !== oldCents) {
+            cartStore.updateCartItem(itemKey, {
+              ...item,
+              quantidade: item.quantity,
+              precoNum: newCents,
+              preco: `R$ ${(newCents / 100).toFixed(2).replace('.', ',')}`,
+            });
+            changed.push(label);
+          }
+        }
+
+        setUnavailableCartItemIds(badIds);
+        setUnavailableCartItemNames(badNames);
+        if (badNames.length > 0) {
+          showThemedAlert(
+            'Item indisponível',
+            `Remova da sacola para continuar: ${badNames.join(', ')}.`
+          );
+        } else if (changed.length > 0) {
+          showThemedAlert(
+            'Preço atualizado',
+            `O preço mudou e foi atualizado na sacola: ${changed.join(', ')}.`
+          );
+        }
+      } catch {
+        // rede/erro: servidor valida de qualquer forma
+      }
+    })();
+  }, [cartSignature]);
 
   // Load Session and Profile
   const refreshUser = useCallback(async () => {
@@ -697,6 +834,10 @@ export function useCheckoutFlow() {
 
   // Validation
   const validateOrder = (): string | null => {
+    if (storeStatusUnavailableRef.current) return STORE_STATUS_UNAVAILABLE_MESSAGE;
+    if (unavailableCartItemIds.length > 0) {
+      return `Remova da sacola os itens indisponíveis: ${unavailableCartItemNames.join(', ')}.`;
+    }
     const storeOpenNow = storeStatusRef.current ? evaluateStoreOpen(storeStatusRef.current) : isStoreOpen;
     if (!storeOpenNow) return ERROR_MESSAGES.store_is_closed;
     if (!name.trim()) return 'Informe seu nome para o pedido';
@@ -936,7 +1077,7 @@ export function useCheckoutFlow() {
             pendingOrderTotalRef.current = null;
           }
           console.error('[checkout] Erro no pagamento PIX:', pixResult);
-          const isConfigErr = pixResult.error?.startsWith('config:');
+          const isConfigErr = isPaymentServiceUnavailable(pixResult);
           const err = isConfigErr
             ? 'O serviço de pagamento está temporariamente indisponível. Por favor, tente outra forma de pagamento.'
             : getSafePaymentErrorMessage(pixResult, 'Não foi possível gerar o código PIX. Tente novamente.');
@@ -996,7 +1137,7 @@ export function useCheckoutFlow() {
             if (!tokenResult.success || !tokenResult.token) {
               console.error('[checkout] Erro ao tokenizar cartão:', tokenResult);
               setSubmitting(false);
-              const isConfigErr = tokenResult.error?.startsWith('config:');
+              const isConfigErr = isPaymentServiceUnavailable(tokenResult);
               const err = isConfigErr
                 ? 'O serviço de pagamento está temporariamente indisponível. Escolha outra forma de pagamento.'
                 : getSafePaymentErrorMessage(
@@ -1075,7 +1216,7 @@ export function useCheckoutFlow() {
         if (!cardResult?.success) {
           console.error('[checkout] Erro ao processar pagamento com cartão:', cardResult);
           setSubmitting(false);
-          const isConfigErr = cardResult?.error?.startsWith('config:');
+          const isConfigErr = isPaymentServiceUnavailable(cardResult);
           const err = isConfigErr
             ? 'O serviço de pagamento está temporariamente indisponível. Escolha outra forma de pagamento.'
             : getSafePaymentErrorMessage(
@@ -1163,6 +1304,22 @@ export function useCheckoutFlow() {
   // Step advancement / "Continuar" no rodapé avança os steps 1 -> 2 -> 3
   const handleContinue = async () => {
     if (items.length === 0) return;
+
+    if (storeStatusUnavailableRef.current) {
+      const ok = await retryStoreCheck();
+      if (!ok) {
+        showErrorAlert(STORE_STATUS_UNAVAILABLE_MESSAGE, 'Loja indisponível');
+        return;
+      }
+    }
+    if (unavailableCartItemIds.length > 0) {
+      showErrorAlert(
+        `Remova da sacola os itens indisponíveis: ${unavailableCartItemNames.join(', ')}.`,
+        'Item indisponível'
+      );
+      if (step !== 'itens') setStep('itens');
+      return;
+    }
 
     if (step === 'itens') {
       if (deliveryType === 'delivery' && MIN_ORDER_VALUE > 0 && subtotal < MIN_ORDER_VALUE) {
@@ -1327,6 +1484,11 @@ export function useCheckoutFlow() {
     couponInvalidReason,
     isPromoActive,
     isStoreOpen,
+    storeStatusUnavailable,
+    storeStatusRetrying,
+    storeStatusMessage: storeStatusUnavailable ? STORE_STATUS_UNAVAILABLE_MESSAGE : null,
+    retryStoreCheck,
+    unavailableCartItemIds,
     deliveryType,
     setDeliveryType,
     toggleDeliveryType,

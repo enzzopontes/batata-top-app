@@ -26,7 +26,7 @@ import { useModalFade } from '../hooks/useModalFade';
 
 function isSuccessTone(title, message) {
   const t = String(title || '').toLowerCase().trim();
-  const m = String(message || '').toLowerCase().trim();
+  const m = String(message || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
   // 1. Se tiver qualquer termo de erro, falha, atenção, recusa ou impedimento -> NUNCA é sucesso (VERMELHO)
   if (

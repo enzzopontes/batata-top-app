@@ -6,6 +6,30 @@ const EXPO_CHUNK_SIZE = 100;
 
 const ADMIN_EMAILS = ['enzzobaraldo2008@gmail.com', 'maraysis9010@gmail.com'];
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://batatatop.vercel.app',
+  'http://localhost:3000',
+  'http://localhost:8081',
+];
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const envOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const allowedOrigins = envOrigins.length > 0 ? envOrigins : DEFAULT_ALLOWED_ORIGINS;
+  const origin = req.headers.get('origin') ?? '';
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+  if (origin && allowedOrigins.includes(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
 function isExpoToken(token: string): boolean {
   return typeof token === 'string' && /^(ExponentPushToken|ExpoPushToken)\[.*\]$/.test(token.trim());
 }
@@ -19,13 +43,11 @@ function chunkArray<T>(items: T[], size: number): T[][] {
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+  const jsonHeaders = { 'Content-Type': 'application/json', ...corsHeaders };
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      },
-    });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
@@ -35,7 +57,7 @@ Deno.serve(async (req) => {
     if (!supabaseUrl || !serviceRoleKey) {
       return new Response(JSON.stringify({ success: false, error: 'Variáveis de ambiente do Supabase não configuradas' }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: jsonHeaders,
       });
     }
 
@@ -51,7 +73,7 @@ Deno.serve(async (req) => {
       if (!token) {
         return new Response(JSON.stringify({ success: false, error: 'Token de autenticação obrigatório' }), {
           status: 401,
-          headers: { 'Content-Type': 'application/json' },
+          headers: jsonHeaders,
         });
       }
 
@@ -59,22 +81,20 @@ Deno.serve(async (req) => {
       if (authError || !user) {
         return new Response(JSON.stringify({ success: false, error: 'Usuário não autenticado' }), {
           status: 401,
-          headers: { 'Content-Type': 'application/json' },
+          headers: jsonHeaders,
         });
       }
 
-      let isAdmin = ADMIN_EMAILS.includes(user.email || '');
-      if (!isAdmin) {
-        const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-        if (profile?.role === 'admin') {
-          isAdmin = true;
-        }
-      }
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+      const callerEmail = (user.email || '').toLowerCase();
+      const isAdmin =
+        profile?.role === 'admin' ||
+        (Boolean(user.email_confirmed_at) && ADMIN_EMAILS.includes(callerEmail));
 
       if (!isAdmin) {
         return new Response(JSON.stringify({ success: false, error: 'Acesso negado: privilégio de administrador necessário' }), {
           status: 403,
-          headers: { 'Content-Type': 'application/json' },
+          headers: jsonHeaders,
         });
       }
     }
@@ -271,16 +291,13 @@ Deno.serve(async (req) => {
       staleTokensRemoved: staleTokens.length,
     }), {
       status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: jsonHeaders,
     });
   } catch (error: any) {
     console.error('Erro inesperado no dispatch-campaign-push:', error);
     return new Response(JSON.stringify({ success: false, error: error?.message || 'Erro interno' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers: jsonHeaders,
     });
   }
 });

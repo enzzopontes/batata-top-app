@@ -58,7 +58,7 @@ Quando dito "COMPACTAR", resuma toda nossa conversa em 5 a 7 bullets com todo o 
 
 O Batata Top é um aplicativo mobile desenvolvido com **Expo (SDK 54)** e **React Native**. Utiliza **Expo Router v6** para navegação baseada em arquivos (file-based routing) e **Supabase** como Backend-as-a-Service.
 
-O backend compartilhado (pagamentos + push de pedidos) está no site **Next.js** hospedado na **Vercel** (`https://batatatop.vercel.app`). Repositório local: `C:\Users\SnyX\Documents\Sites\Site-da-mara`.
+O backend compartilhado (pagamentos + push de pedidos) está no site **Next.js** hospedado na **Vercel** (`https://batatatopiacanga.com.br`, conforme `eas.json`). Repositório separado: `Site-da-mara`.
 
 ### Principais Funcionalidades
 
@@ -202,7 +202,7 @@ Site-da-mara/                        # Site Next.js + API Vercel (repositório s
 | `EXPO_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Chave anônima (pública) do Supabase |
 | `EXPO_PUBLIC_MERCADO_PAGO_PUBLIC_KEY` | Public Key do Mercado Pago (Checkout Transparente) |
-| `EXPO_PUBLIC_API_BASE_URL` | URL base da API Vercel (`https://batatatop.vercel.app`) |
+| `EXPO_PUBLIC_API_BASE_URL` | URL base da API Vercel (`https://batatatopiacanga.com.br`) |
 
 ### Site Vercel (`Site-da-mara/.env.local`)
 
@@ -321,10 +321,10 @@ Rodar uma vez no [SQL Editor do Supabase](https://supabase.com/dashboard/project
 
 ## 7. API Vercel (Site-da-mara)
 
-Repositório: `Site-da-mara` → deploy em `https://batatatop.vercel.app`.
+Repositório: `Site-da-mara` → deploy em `https://batatatopiacanga.com.br`.
 
 ```
-App (client) ──► batatatop.vercel.app/api/... ──► Mercado Pago / Supabase / Expo Push
+App (client) ──► batatatopiacanga.com.br/api/... ──► Mercado Pago / Supabase / Expo Push
       │
  Public Key (MP)                    Access Token + service_role (servidor)
 ```
@@ -361,7 +361,7 @@ Notificação **real do sistema operacional** (como WhatsApp) — funciona com a
 1. Admin loga no app → aceita permissão → token salvo em admin_push_tokens
 2. Cliente finaliza checkout (app/cart.tsx — etapa pagamento)
 3. notifyAdminNewOrder(orderId) é chamado em useCheckoutFlow.ts
-4. POST https://batatatop.vercel.app/api/notify-new-order
+4. POST https://batatatopiacanga.com.br/api/notify-new-order
 5. Vercel monta mensagem e envia via Expo Push API
 6. Admin recebe notificação na barra do celular + som new_order.mp3
 7. Toque na notificação → app abre /admin/pedidos

@@ -16,6 +16,28 @@ import { supabase } from '../supabaseConfig';
 import { COLORS, TYPOGRAPHY, SPACING } from '../constants/theme';
 import { NotificationsSkeleton } from '../components/Skeleton';
 
+const ALLOWED_LINK_HOSTS = (() => {
+  const hosts = new Set(['batatatopiacanga.com.br', 'www.batatatopiacanga.com.br']);
+  try {
+    const base = process.env.EXPO_PUBLIC_API_BASE_URL;
+    if (base) hosts.add(new URL(base).hostname.toLowerCase());
+  } catch {}
+  return hosts;
+})();
+
+// Aceita batatatop:// ou https:// apenas para hosts da allowlist; ignora o resto.
+function getSafeLinkUrl(raw) {
+  if (typeof raw !== 'string') return null;
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol === 'batatatop:') return url.toString();
+    if (url.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(url.hostname.toLowerCase())) {
+      return url.toString();
+    }
+  } catch {}
+  return null;
+}
+
 /**
  * Notifications ("Notificações")
  *
@@ -128,11 +150,9 @@ export default function NotificationsScreen() {
       );
     }
 
-    if (
-      item.link_url &&
-      (item.link_url.startsWith('https://') || item.link_url.startsWith('batatatop://'))
-    ) {
-      Linking.openURL(item.link_url).catch(() => {});
+    const safeUrl = getSafeLinkUrl(item.link_url);
+    if (safeUrl) {
+      Linking.openURL(safeUrl).catch(() => {});
     }
   }
 

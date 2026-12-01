@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, BackHandler, StatusBar } from 'react-native';
+import { View, Text, Pressable, StyleSheet, BackHandler, StatusBar, Platform } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { COLORS } from '../constants/theme';
@@ -87,6 +88,12 @@ export default function CartScreen() {
             showClear={flow.items.length > 0}
           />
 
+          {/* Teclado: iOS usa padding (keyboard-controller); Android já redimensiona via adjustResize + KeyboardProvider. Rodapé fica acima do teclado. */}
+          <KeyboardAvoidingView
+            style={styles.content}
+            behavior="padding"
+            enabled={Platform.OS === 'ios'}
+          >
           <View style={styles.content}>
             {flow.step === 'itens' && (
               <StepItens
@@ -144,6 +151,28 @@ export default function CartScreen() {
             )}
           </View>
 
+          {flow.items.length > 0 && (flow.storeStatusMessage || flow.unavailableCartItemIds.length > 0) && (
+            <View style={styles.blockBanner} accessibilityRole="alert">
+              <Text style={styles.blockBannerText}>
+                {flow.storeStatusMessage ||
+                  'Há itens indisponíveis na sacola. Remova-os para continuar.'}
+              </Text>
+              {flow.storeStatusMessage ? (
+                <Pressable
+                  onPress={flow.retryStoreCheck}
+                  disabled={flow.storeStatusRetrying}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tentar novamente"
+                  hitSlop={8}
+                >
+                  <Text style={styles.blockBannerAction}>
+                    {flow.storeStatusRetrying ? 'Verificando...' : 'Tentar novamente'}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+
           {flow.items.length > 0 && (
             <CartFooter
               step={flow.step}
@@ -155,6 +184,7 @@ export default function CartScreen() {
               onContinue={flow.handleContinue}
             />
           )}
+          </KeyboardAvoidingView>
 
           {/* Modal "Revise o seu pedido" */}
           <ReviseOrderModal
@@ -236,5 +266,22 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  blockBanner: {
+    backgroundColor: '#FDECEC',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 4,
+  },
+  blockBannerText: {
+    color: COLORS.error,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  blockBannerAction: {
+    color: COLORS.error,
+    fontSize: 13,
+    fontWeight: '800',
+    textDecorationLine: 'underline',
   },
 });

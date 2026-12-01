@@ -15,7 +15,12 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.batatatop.app"
+      "bundleIdentifier": "com.batatatop.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos sua localização para preencher o endereço de entrega e calcular a taxa.",
+        "NSCameraUsageDescription": "O Batata Top usa a câmera para tirar fotos de produtos e banners no painel administrativo.",
+        "NSPhotoLibraryUsageDescription": "O Batata Top acessa suas fotos para enviar imagens de produtos e banners no painel administrativo."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -30,6 +35,12 @@
         "POST_NOTIFICATIONS",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.CAMERA"
       ],
       "config": {
         "googleMaps": {
@@ -68,7 +79,15 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow"
+          "locationWhenInUsePermission": "Usamos sua localização para preencher o endereço de entrega e calcular a taxa."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Batata Top acessa suas fotos para enviar imagens de produtos e banners no painel administrativo.",
+          "cameraPermission": "O Batata Top usa a câmera para tirar fotos de produtos e banners no painel administrativo.",
+          "microphonePermission": false
         }
       ],
       "expo-video",

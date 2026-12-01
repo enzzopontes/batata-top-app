@@ -78,20 +78,40 @@ async function sendExpoPush(messages) {
   return { ok: response.ok, result };
 }
 
-const JSON_HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://batatatop.vercel.app',
+  'http://localhost:3000',
+  'http://localhost:8081',
+];
 
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+function getCorsHeaders(req: Request): Record<string, string> {
+  const envOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const allowedOrigins = envOrigins.length > 0 ? envOrigins : DEFAULT_ALLOWED_ORIGINS;
+  const origin = req.headers.get('origin') ?? '';
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+  if (origin && allowedOrigins.includes(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      },
+  const corsHeaders = getCorsHeaders(req);
+  const jsonResponse = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders },
     });
+
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
@@ -99,18 +119,12 @@ Deno.serve(async (req) => {
     const userJwt = authHeader.replace(/^Bearer\s+/i, '');
 
     if (!userJwt) {
-      return new Response(JSON.stringify({ success: false, error: 'Token de autenticação obrigatório' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
+      return jsonResponse({ success: false, error: 'Token de autenticação obrigatório' }, 401);
     }
 
     const { orderId } = await req.json();
     if (!orderId) {
-      return new Response(JSON.stringify({ success: false, error: 'orderId obrigatorio' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
+      return jsonResponse({ success: false, error: 'orderId obrigatorio' }, 400);
     }
 
     const supabase = createClient(
@@ -120,10 +134,7 @@ Deno.serve(async (req) => {
 
     const { data: { user }, error: authError } = await supabase.auth.getUser(userJwt);
     if (authError || !user) {
-      return new Response(JSON.stringify({ success: false, error: 'Usuário não autenticado' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
+      return jsonResponse({ success: false, error: 'Usuário não autenticado' }, 401);
     }
 
     // Verificar se chamador é dono ou admin (e-mail do owner só vale se confirmado)
@@ -240,21 +251,13 @@ Deno.serve(async (req) => {
       return jsonResponse({ success: false, error: 'Falha ao enviar notificação' }, 502);
     }
 
-    return new Response(JSON.stringify({
+    return jsonResponse({
       success: true,
       sent: messages.length,
       push: pushResult,
-    }), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
-    });
+    }, 200);
   } catch (e) {
     console.error('[notify-admin-order] erro interno:', e?.message || e);
-    return new Response(JSON.stringify({ success: false, error: 'Erro interno' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ success: false, error: 'Erro interno' }, 500);
   }
 });
