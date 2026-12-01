@@ -161,6 +161,25 @@ export default function ExcluirConta() {
       }
 
       if (shouldFallbackToRpc) {
+        // O fallback não passa pela reautenticação do servidor: exige no cliente.
+        if (needsPassword) {
+          const { error: reauthError } = await supabase.auth.signInWithPassword({
+            email: userEmail,
+            password,
+          });
+          if (reauthError) {
+            showErrorAlert('Senha incorreta. Confira e tente novamente.');
+            return;
+          }
+        } else {
+          const lastSignIn = Date.parse(session.user.last_sign_in_at || '');
+          if (!Number.isFinite(lastSignIn) || Date.now() - lastSignIn > 10 * 60 * 1000) {
+            showErrorAlert(
+              'Por segurança, saia da conta, entre novamente e tente excluir logo em seguida.'
+            );
+            return;
+          }
+        }
         resolvedProtocol = await requestDeletionViaRpc(trimmedReason, userEmail);
         setUsedFallbackRpc(true);
       }

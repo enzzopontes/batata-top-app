@@ -174,8 +174,6 @@ batata-top/                          # App mobile (este repositório)
 │   │   └── 20261013142000_admin_write_policies_catalog.sql        # RLS de escrita para produtos, adicionais e cupons
 │   └── functions/
 │       └── notify-admin-order/      # Edge Function (com validação Bearer JWT)
-├── server/api/
-│   └── notify-new-order.js          # Cópia legada CommonJS (referência)
 ├── assets/
 │   ├── banner.png
 │   └── sounds/new_order.mp3
