@@ -930,7 +930,7 @@ export default function DetalhesPedido() {
         {
           event: '*',
           schema: 'public',
-          table: 'delivery_tracking',
+          table: 'delivery_tracking_public',
           filter: 'id=eq.live',
         },
         (payload) => {
@@ -943,7 +943,7 @@ export default function DetalhesPedido() {
     async function checkLiveTracking() {
       try {
         const { data } = await supabase
-          .from('delivery_tracking')
+          .from('delivery_tracking_public')
           .select('is_active, driver_lat, driver_lng, updated_at')
           .eq('id', 'live')
           .single();

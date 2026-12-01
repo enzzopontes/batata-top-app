@@ -11,7 +11,7 @@
  * - Traçado de rota via OSRM público com duas polylines sobrepostas.
  * - Múltiplas paradas anonimizadas (toFixed(3)).
  * - Botão de recentralizar o trajeto no mapa.
- * - Supabase Realtime ouvindo delivery_tracking em tempo real.
+ * - Supabase Realtime ouvindo delivery_tracking_public (espelho sanitizado) em tempo real.
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -259,7 +259,7 @@ export default function LiveDeliveryMap({
     async function initLiveTracking() {
       try {
         const { data } = await supabase
-          .from('delivery_tracking')
+          .from('delivery_tracking_public')
           .select('driver_lat, driver_lng, heading, is_active, public_stops')
           .eq('id', 'live')
           .single();
@@ -302,7 +302,7 @@ export default function LiveDeliveryMap({
           {
             event: '*',
             schema: 'public',
-            table: 'delivery_tracking',
+            table: 'delivery_tracking_public',
             filter: 'id=eq.live',
           },
           (payload) => {
