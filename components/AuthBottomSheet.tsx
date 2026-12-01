@@ -14,7 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getSavedUserRaw } from '../utils/savedUserStorage';
 import { supabase } from '../supabaseConfig';
 import { emitAuthUiChange } from '../utils/authSession';
 import { signInWithGoogle } from '../utils/googleAuth';
@@ -34,7 +34,6 @@ import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '../constants/theme';
 // Chave usada para reconhecer o usuário localmente.
 // TODO: ajustar formato/local de escrita conforme a lógica real de auth
 // (ex: gravar isso depois de um login bem-sucedido em login.js).
-const SAVED_USER_KEY = '@batatatop:savedUser';
 
 type SavedUser = { name: string; email?: string; provider?: 'google' | 'email' | 'phone' | string };
 
@@ -145,7 +144,7 @@ export default function AuthBottomSheet({ visible, onClose }: AuthBottomSheetPro
     opacityC.value = 0;
     translateYC.value = 0;
     try {
-      const raw = await AsyncStorage.getItem(SAVED_USER_KEY);
+      const raw = await getSavedUserRaw();
       if (raw) {
         const user: SavedUser = JSON.parse(raw);
         setSavedUser(user);

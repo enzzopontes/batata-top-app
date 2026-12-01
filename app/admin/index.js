@@ -449,11 +449,11 @@ export default function AdminDashboard() {
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <View style={s.headerTitleRow}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => router.replace('/')}
             style={s.backBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Voltar"
+            accessibilityLabel="Voltar para a home"
           >
             <Feather name="arrow-left" size={22} color={COLORS.text} />
           </Pressable>

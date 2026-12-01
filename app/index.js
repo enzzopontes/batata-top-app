@@ -566,7 +566,11 @@ export default function Home() {
                   key={itemKey}
                   scope={reveal}
                   revealKey={`home_cat_${cat.slug || itemKey}`}
-                  style={[s.catGridSlot, gridSlotWidthPx > 0 ? { width: gridSlotWidthPx } : null]}
+                  style={[
+                    s.catGridSlot,
+                    { height: gridCardMinHeight },
+                    gridSlotWidthPx > 0 ? { width: gridSlotWidthPx } : null,
+                  ]}
                 >
                   <Pressable
                     style={[

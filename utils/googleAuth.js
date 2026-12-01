@@ -1,12 +1,11 @@
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabaseConfig';
 import { emitAuthUiChange } from './authSession';
 
 WebBrowser.maybeCompleteAuthSession();
 
-const SAVED_USER_KEY = '@batatatop:savedUser';
+import { setSavedUser } from './savedUserStorage';
 
 let GoogleSignin = null;
 let statusCodes = {
@@ -52,14 +51,11 @@ async function finalizeLoginSession(session) {
     'Cliente';
   const email = user.email || '';
 
-  await AsyncStorage.setItem(
-    SAVED_USER_KEY,
-    JSON.stringify({
-      name,
-      email,
-      provider: 'google',
-    })
-  );
+  await setSavedUser({
+    name,
+    email,
+    provider: 'google',
+  });
 
   return { success: true, user: session.user };
 }

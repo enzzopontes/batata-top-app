@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../supabaseConfig';
+import { getSavedUserRaw, setSavedUser, removeSavedUser, SAVED_USER_SECURE_KEY } from './savedUserStorage';
 import { LargeSecureStore } from './largeSecureStore';
 import {
   ensureLegacyMigration,
@@ -7,7 +8,7 @@ import {
   SAVED_USER_KEY,
 } from './legacyMigration';
 
-export { SAVED_USER_KEY };
+export { SAVED_USER_KEY, SAVED_USER_SECURE_KEY };
 
 const listeners = new Set();
 let listenerInitialized = false;
@@ -202,7 +203,7 @@ export async function performLogout(rememberUser = false) {
         }
 
         let provider = null;
-        const existingSavedRaw = await AsyncStorage.getItem(SAVED_USER_KEY);
+        const existingSavedRaw = await getSavedUserRaw();
         if (existingSavedRaw) {
           try {
             const parsed = JSON.parse(existingSavedRaw);
@@ -214,7 +215,7 @@ export async function performLogout(rememberUser = false) {
         }
 
         const minimalUserData = { name, email, provider };
-        await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(minimalUserData));
+        await setSavedUser(minimalUserData);
       }
 
       try {
@@ -224,7 +225,7 @@ export async function performLogout(rememberUser = false) {
         signOutError = e;
       }
     } else {
-      await AsyncStorage.removeItem(SAVED_USER_KEY);
+      await removeSavedUser();
       try {
         const { error } = await supabase.auth.signOut({ scope: 'global' });
         if (error) signOutError = error;

@@ -12,7 +12,7 @@ import {
   Animated as RNAnimated,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setSavedUser } from '../../utils/savedUserStorage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, interpolate, Extrapolation } from 'react-native-reanimated';
@@ -25,7 +25,6 @@ import { signInWithGoogle } from '../../utils/googleAuth';
 import SwipeableBottomSheetModal from '../../components/SwipeableBottomSheetModal';
 
 const RESEND_SECONDS = 59;
-const SAVED_USER_KEY = '@batatatop:savedUser';
 
 // Aplica a máscara 000.000.000-00 enquanto o usuário digita.
 const formatCpf = (value) => {
@@ -68,7 +67,7 @@ const persistSavedUser = async ({ name, email }) => {
       provider: 'email',
     };
 
-    await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(userData));
+    await setSavedUser(userData);
   } catch (e) {
     console.log('Falha ao salvar savedUser:', e);
   }
