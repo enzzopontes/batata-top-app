@@ -6,7 +6,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { COLORS } from '../../constants/theme';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { supabase } from '../../supabaseConfig';
 import * as Haptics from 'expo-haptics';
@@ -21,20 +22,20 @@ function resolveImageUrl(image_url) {
 }
 
 const TABS = [
-  { key: 'batata', label: 'Batatas', icon: 'flame-outline' },
-  { key: 'macarrao', label: 'Macarrão', icon: 'restaurant-outline' },
-  { key: 'bebida', label: 'Bebidas', icon: 'cafe-outline' },
-  { key: 'adicionais', label: 'Adicionais', icon: 'layers-outline' },
+  { key: 'batata', label: 'Batatas' },
+  { key: 'macarrao', label: 'Macarrão' },
+  { key: 'bebida', label: 'Bebidas' },
+  { key: 'adicionais', label: 'Adicionais' },
 ];
 
 const EMPTY_PRODUCT = { name: '', description: '', price: '', image_url: '', category: 'batata', available: true };
 const EMPTY_ADICIONAL = { name: '', price: '', adicional_categoria: 'proteinas' };
 
 export const ADIC_CATEGORIAS = [
-  { key: 'proteinas', label: 'Proteínas Extra', color: '#DC2626', icon: 'nutrition-outline' },
-  { key: 'queijos', label: 'Queijos e Recheios', color: '#059669', icon: 'pizza-outline' },
-  { key: 'molhos', label: 'Molhos e Cremes', color: '#D97706', icon: 'water-outline' },
-  { key: 'complementos', label: 'Complementos', color: '#7C3AED', icon: 'sparkles-outline' },
+  { key: 'proteinas', label: 'Proteínas extra' },
+  { key: 'queijos', label: 'Queijos e recheios' },
+  { key: 'molhos', label: 'Molhos e cremes' },
+  { key: 'complementos', label: 'Complementos' },
 ];
 
 export function getAdicionalCategory(a) {
@@ -440,8 +441,8 @@ export default function AdminProdutos() {
     <View style={[s.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={s.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
-          <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={({ pressed }) => [s.backBtn, pressed && s.iconBtnPressed]} accessibilityRole="button" accessibilityLabel="Voltar">
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.headerTitle} numberOfLines={1}>Cardápio <Text style={s.headerSub}>· {products.length} itens</Text></Text>
@@ -450,7 +451,7 @@ export default function AdminProdutos() {
           style={s.addBtn}
           onPress={() => (activeTab === 'adicionais' ? openAdicModal() : openProdModal())}
         >
-          <Ionicons name="add" size={18} color="#FFF" />
+          <Feather name="plus" size={16} color={COLORS.text} />
           <Text style={s.addBtnText}>{activeTab === 'adicionais' ? 'Adicional' : 'Produto'}</Text>
         </Pressable>
       </View>
@@ -474,11 +475,6 @@ export default function AdminProdutos() {
                   Haptics.selectionAsync();
                 }}
               >
-                <Ionicons
-                  name={tab.icon}
-                  size={15}
-                  color={isActive ? '#EA1D2C' : '#6B7280'}
-                />
                 <Text style={[s.tabText, isActive && s.tabTextActive]}>{tab.label}</Text>
                 <View style={[s.badgeCount, isActive && s.badgeCountActive]}>
                   <Text style={[s.badgeCountText, isActive && s.badgeCountTextActive]}>
@@ -492,7 +488,7 @@ export default function AdminProdutos() {
 
         {/* Live Search Bar */}
         <View style={s.searchBarContainer}>
-          <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 6 }} />
+          <Feather name="search" size={16} color={COLORS.textSecondary} style={{ marginRight: 6 }} />
           <TextInput
             placeholder="Buscar item no cardápio..."
             value={searchQuery}
@@ -501,8 +497,8 @@ export default function AdminProdutos() {
             placeholderTextColor="#9CA3AF"
           />
           {!!searchQuery && (
-            <Pressable onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+            <Pressable onPress={() => setSearchQuery('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Limpar busca">
+              <Feather name="x" size={16} color={COLORS.textSecondary} />
             </Pressable>
           )}
         </View>
@@ -515,7 +511,7 @@ export default function AdminProdutos() {
         <ScrollView contentContainerStyle={s.listContent}>
           {activeTab === 'adicionais' ? (
             filteredAdicionais.length === 0 ? (
-              <EmptyState icon="layers-outline" text="Nenhum adicional cadastrado" />
+              <EmptyState icon="layers" text="Nenhum adicional cadastrado" />
             ) : (
               ADIC_CATEGORIAS.map((cat) => {
                 const groupItems = filteredAdicionais.filter((a) => getAdicionalCategory(a) === cat.key);
@@ -523,10 +519,7 @@ export default function AdminProdutos() {
                 return (
                   <View key={cat.key} style={s.adicSectionCard}>
                     <View style={s.adicSectionHeader}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Ionicons name={cat.icon} size={15} color={cat.color} />
-                        <Text style={s.adicSectionTitle}>{cat.label}</Text>
-                      </View>
+                      <Text style={s.adicSectionTitle}>{cat.label}</Text>
                       <Text style={s.adicSectionCount}>{groupItems.length} itens</Text>
                     </View>
 
@@ -537,14 +530,16 @@ export default function AdminProdutos() {
                           <Text style={s.adicPrice}>+ R$ {Number(a.price).toFixed(2).replace('.', ',')}</Text>
                         </View>
                         <View style={s.cardActionsRow}>
-                          <Pressable style={s.iconBtn} onPress={() => openAdicModal(a)}>
-                            <Ionicons name="pencil-outline" size={16} color="#4B5563" />
+                          <Pressable style={({ pressed }) => [s.iconBtn, pressed && s.iconBtnPressed]} onPress={() => openAdicModal(a)} accessibilityRole="button" accessibilityLabel={`Editar ${a.name}`}>
+                            <Feather name="edit-2" size={20} color={COLORS.text} />
                           </Pressable>
                           <Pressable
-                            style={[s.iconBtn, { backgroundColor: '#FEE2E2' }]}
+                            style={({ pressed }) => [s.iconBtn, pressed && s.iconBtnPressed]}
                             onPress={() => handleDeleteAdic(a)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Excluir ${a.name}`}
                           >
-                            <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                            <Feather name="trash-2" size={20} color="#B91C1C" />
                           </Pressable>
                         </View>
                       </View>
@@ -554,7 +549,7 @@ export default function AdminProdutos() {
               })
             )
           ) : filteredProducts.length === 0 ? (
-            <EmptyState icon="cube-outline" text="Nenhum produto nesta categoria" />
+            <EmptyState icon="book-open" text="Nenhum produto nesta categoria" />
           ) : (
             filteredProducts.map((product) => (
               <ProductCard
@@ -580,8 +575,8 @@ export default function AdminProdutos() {
         <View style={s.modalContainer}>
           <View style={s.modalHeader}>
             <Text style={s.modalTitle}>{editingProduct ? 'Editar Produto' : 'Novo Produto'}</Text>
-            <Pressable onPress={() => setProdModalVisible(false)} style={s.modalCloseBtn}>
-              <Ionicons name="close" size={20} color="#1A1A1A" />
+            <Pressable onPress={() => setProdModalVisible(false)} style={s.modalCloseBtn} accessibilityRole="button" accessibilityLabel="Fechar">
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
             <ScrollView contentContainerStyle={s.modalBody} keyboardShouldPersistTaps="handled">
@@ -656,7 +651,7 @@ export default function AdminProdutos() {
                       <View key={cat.key} style={s.adicGroupCard}>
                         <View style={s.adicGroupHeader}>
                           <Text style={s.adicGroupLabel}>{cat.label}</Text>
-                          <Pressable onPress={() => toggleAllCategory(cat.key)}>
+                          <Pressable onPress={() => toggleAllCategory(cat.key)} hitSlop={12}>
                             <Text style={s.adicSelectAllText}>
                               {allSelected ? 'Desmarcar todos' : 'Marcar todos'}
                             </Text>
@@ -671,10 +666,10 @@ export default function AdminProdutos() {
                                 style={[s.adicPill, isChecked && s.adicPillSelected]}
                                 onPress={() => toggleAdic(a.id)}
                               >
-                                <Ionicons
-                                  name={isChecked ? 'checkbox' : 'square-outline'}
+                                <Feather
+                                  name={isChecked ? 'check-square' : 'square'}
                                   size={16}
-                                  color={isChecked ? '#EA1D2C' : '#9CA3AF'}
+                                  color={isChecked ? COLORS.primaryText : COLORS.textMuted}
                                 />
                                 <Text
                                   style={[s.adicPillText, isChecked && s.adicPillTextSelected]}
@@ -698,7 +693,7 @@ export default function AdminProdutos() {
                 disabled={saving}
               >
                 {saving ? (
-                  <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
+                  <ThreeDotsLoader color={COLORS.text} dotSize={7} />
                 ) : (
                   <Text style={s.saveBtnText}>
                     {editingProduct ? 'Salvar Alterações' : 'Criar Produto'}
@@ -720,8 +715,8 @@ export default function AdminProdutos() {
         <View style={s.modalContainer}>
           <View style={s.modalHeader}>
             <Text style={s.modalTitle}>{editingAdic ? 'Editar Adicional' : 'Novo Adicional'}</Text>
-            <Pressable onPress={() => setAdicModalVisible(false)} style={s.modalCloseBtn}>
-              <Ionicons name="close" size={20} color="#1A1A1A" />
+            <Pressable onPress={() => setAdicModalVisible(false)} style={s.modalCloseBtn} accessibilityRole="button" accessibilityLabel="Fechar">
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
             <View style={s.modalBody}>
@@ -746,10 +741,7 @@ export default function AdminProdutos() {
                     key={cat.key}
                     style={[
                       s.categoryChip,
-                      adicForm.adicional_categoria === cat.key && {
-                        backgroundColor: cat.color + '1A',
-                        borderColor: cat.color,
-                      },
+                      adicForm.adicional_categoria === cat.key && s.categoryChipActive,
                     ]}
                     onPress={() =>
                       setAdicForm((f) => ({
@@ -758,18 +750,10 @@ export default function AdminProdutos() {
                       }))
                     }
                   >
-                    <Ionicons
-                      name={cat.icon}
-                      size={14}
-                      color={adicForm.adicional_categoria === cat.key ? cat.color : '#6B7280'}
-                    />
                     <Text
                       style={[
                         s.categoryChipText,
-                        adicForm.adicional_categoria === cat.key && {
-                          color: cat.color,
-                          fontWeight: '800',
-                        },
+                        adicForm.adicional_categoria === cat.key && s.categoryChipTextActive,
                       ]}
                     >
                       {cat.label}
@@ -779,12 +763,12 @@ export default function AdminProdutos() {
               </View>
 
               <Pressable
-                style={[s.saveBtn, { backgroundColor: '#1A1A1A' }, saving && { opacity: 0.7 }]}
+                style={[s.saveBtn, saving && { opacity: 0.7 }]}
                 onPress={handleSaveAdic}
                 disabled={saving}
               >
                 {saving ? (
-                  <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
+                  <ThreeDotsLoader color={COLORS.text} dotSize={7} />
                 ) : (
                   <Text style={s.saveBtnText}>{editingAdic ? 'Salvar' : 'Criar Adicional'}</Text>
                 )}
@@ -812,7 +796,7 @@ function ProductCard({ product, onEdit, onDelete, onToggle }) {
           />
         ) : (
           <View style={[s.prodImage, s.prodImagePlaceholder]}>
-            <Ionicons name="image-outline" size={22} color="#D1D5DB" />
+            <Feather name="image" size={22} color={COLORS.textMuted} />
           </View>
         )}
         {!isAvailable && (
@@ -851,21 +835,21 @@ function ProductCard({ product, onEdit, onDelete, onToggle }) {
             <Switch
               value={isAvailable}
               onValueChange={onToggle}
-              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+              trackColor={{ false: '#D1D5DB', true: '#15803D' }}
               thumbColor="#FFFFFF"
               style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
             />
-            <Text style={[s.switchLabel, { color: isAvailable ? '#059669' : '#9CA3AF' }]}>
+            <Text style={[s.switchLabel, { color: isAvailable ? '#15803D' : COLORS.textSecondary }]}>
               {isAvailable ? 'Disponível' : 'Pausado'}
             </Text>
           </View>
 
           <View style={s.cardActionsRow}>
-            <Pressable style={s.iconBtn} onPress={onEdit}>
-              <Ionicons name="pencil-outline" size={16} color="#4B5563" />
+            <Pressable style={({ pressed }) => [s.iconBtn, pressed && s.iconBtnPressed]} onPress={onEdit} accessibilityRole="button" accessibilityLabel={`Editar ${product.name}`}>
+              <Feather name="edit-2" size={20} color={COLORS.text} />
             </Pressable>
-            <Pressable style={[s.iconBtn, { backgroundColor: '#FEE2E2' }]} onPress={onDelete}>
-              <Ionicons name="trash-outline" size={16} color="#DC2626" />
+            <Pressable style={({ pressed }) => [s.iconBtn, pressed && s.iconBtnPressed]} onPress={onDelete} accessibilityRole="button" accessibilityLabel={`Excluir ${product.name}`}>
+              <Feather name="trash-2" size={20} color="#B91C1C" />
             </Pressable>
           </View>
         </View>
@@ -900,7 +884,7 @@ function Field({ label, placeholder, value, onChangeText, multiline, keyboardTyp
 function EmptyState({ icon, text }) {
   return (
     <View style={s.empty}>
-      <Ionicons name={icon} size={32} color="#A8A29E" />
+      <Feather name={icon} size={32} color={COLORS.textMuted} />
       <Text style={s.emptyText}>{text}</Text>
     </View>
   );
@@ -918,7 +902,7 @@ const s = StyleSheet.create({
     borderBottomColor: '#F0F0F0',
     gap: 8,
   },
-  backBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#1A1A1A' },
   headerSub: { fontSize: 13, fontWeight: '600', color: '#6B7280' },
   addBtn: {
@@ -928,9 +912,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#EA1D2C',
+    backgroundColor: COLORS.primary,
   },
-  addBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  addBtnText: { color: COLORS.text, fontWeight: '800', fontSize: 13 },
 
   // Sticky Pills Bar
   stickyPillBar: {
@@ -954,11 +938,11 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF',
   },
   tabPillActive: {
-    backgroundColor: '#1A1A1A',
-    borderColor: '#1A1A1A',
+    backgroundColor: COLORS.warningBg,
+    borderColor: COLORS.primary,
   },
   tabText: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
-  tabTextActive: { color: '#FFF' },
+  tabTextActive: { color: COLORS.primaryText },
   badgeCount: {
     backgroundColor: '#F3F4F6',
     paddingHorizontal: 6,
@@ -966,10 +950,10 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
   badgeCountActive: {
-    backgroundColor: '#374151',
+    backgroundColor: COLORS.primary,
   },
   badgeCountText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
-  badgeCountTextActive: { color: '#FFF' },
+  badgeCountTextActive: { color: COLORS.text },
 
   searchBarContainer: {
     flexDirection: 'row',
@@ -984,7 +968,7 @@ const s = StyleSheet.create({
   listContent: { padding: 12, gap: 8, paddingBottom: 24 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
   empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
-  emptyText: { fontSize: 13, color: '#9CA3AF', fontWeight: '600' },
+  emptyText: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '600' },
 
   // Product Card (iFood style)
   prodCard: {
@@ -1005,14 +989,16 @@ const s = StyleSheet.create({
   prodImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   pausedBadgeOverlay: {
     position: 'absolute',
-    top: 2,
-    left: 2,
-    backgroundColor: 'rgba(220, 38, 38, 0.9)',
-    borderRadius: 4,
-    paddingHorizontal: 4,
+    top: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    backgroundColor: '#B91C1C',
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
     paddingVertical: 1,
   },
-  pausedBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '800', textTransform: 'uppercase' },
+  pausedBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
 
   prodInfoCol: { flex: 1, minWidth: 0, justifyContent: 'space-between' },
   prodName: { fontSize: 14, fontWeight: '800', color: '#1A1A1A' },
@@ -1020,12 +1006,12 @@ const s = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   prodPrice: { fontSize: 14, fontWeight: '900', color: '#1A1A1A' },
   adicsCountPill: {
-    backgroundColor: '#F3E8FF',
+    backgroundColor: COLORS.backgroundElevated,
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 6,
   },
-  adicsCountText: { fontSize: 11, fontWeight: '700', color: '#7C3AED' },
+  adicsCountText: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary },
 
   bottomRow: {
     flexDirection: 'row',
@@ -1035,15 +1021,15 @@ const s = StyleSheet.create({
   },
   switchWrapper: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   switchLabel: { fontSize: 12, fontWeight: '700' },
-  cardActionsRow: { flexDirection: 'row', gap: 6 },
+  cardActionsRow: { flexDirection: 'row', gap: 4 },
   iconBtn: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconBtnPressed: { backgroundColor: COLORS.backgroundElevated },
 
   // Adicionais Sections
   adicSectionCard: {
@@ -1064,8 +1050,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
-  adicSectionTitle: { fontSize: 12, fontWeight: '800', color: '#374151', textTransform: 'uppercase' },
-  adicSectionCount: { fontSize: 11, fontWeight: '600', color: '#9CA3AF' },
+  adicSectionTitle: { fontSize: 13, fontWeight: '800', color: COLORS.text },
+  adicSectionCount: { fontSize: 11, fontWeight: '600', color: COLORS.textSecondary },
   adicItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1076,7 +1062,7 @@ const s = StyleSheet.create({
     borderBottomColor: '#F5F2ED',
   },
   adicName: { fontSize: 14, fontWeight: '700', color: '#1A1A1A' },
-  adicPrice: { fontSize: 12, fontWeight: '800', color: '#D97706', marginTop: 1 },
+  adicPrice: { fontSize: 12, fontWeight: '800', color: COLORS.primaryText, marginTop: 1 },
 
   // Modals
   sheet: {
@@ -1101,12 +1087,10 @@ const s = StyleSheet.create({
   modalBody: { padding: 12, paddingBottom: 24 },
 
   fieldLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#374151',
     marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   fieldLabelCompact: {
     fontSize: 11,
@@ -1145,9 +1129,9 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF',
     alignItems: 'center',
   },
-  categoryBtnActive: { backgroundColor: '#1A1A1A', borderColor: '#1A1A1A' },
+  categoryBtnActive: { backgroundColor: COLORS.warningBg, borderColor: COLORS.primary },
   categoryBtnText: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
-  categoryBtnTextActive: { color: '#FFF' },
+  categoryBtnTextActive: { color: COLORS.primaryText },
 
   categoryRowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   categoryChip: {
@@ -1162,6 +1146,8 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF',
   },
   categoryChipText: { fontSize: 12, fontWeight: '600', color: '#4B5563' },
+  categoryChipActive: { backgroundColor: COLORS.warningBg, borderColor: COLORS.primary },
+  categoryChipTextActive: { color: COLORS.primaryText, fontWeight: '800' },
 
   // Adicionais selection groups inside product modal
   adicGroupCard: {
@@ -1178,8 +1164,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  adicGroupLabel: { fontSize: 11, fontWeight: '800', color: '#1A1A1A', textTransform: 'uppercase' },
-  adicSelectAllText: { fontSize: 11, fontWeight: '700', color: '#EA1D2C' },
+  adicGroupLabel: { fontSize: 12, fontWeight: '800', color: '#1A1A1A' },
+  adicSelectAllText: { fontSize: 12, fontWeight: '700', color: COLORS.primaryText },
   adicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   adicPill: {
     flexDirection: 'row',
@@ -1193,14 +1179,14 @@ const s = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   adicPillSelected: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    backgroundColor: COLORS.warningBg,
+    borderColor: COLORS.primary,
   },
   adicPillText: { fontSize: 12, fontWeight: '600', color: '#4B5563', maxWidth: 120 },
-  adicPillTextSelected: { color: '#991B1B', fontWeight: '700' },
+  adicPillTextSelected: { color: COLORS.primaryText, fontWeight: '700' },
 
   saveBtn: {
-    backgroundColor: '#EA1D2C',
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     height: 44,
     alignItems: 'center',
@@ -1208,5 +1194,5 @@ const s = StyleSheet.create({
     marginTop: 10,
   },
 
-  saveBtnText: { color: '#FFF', fontWeight: '900', fontSize: 15 },
+  saveBtnText: { color: COLORS.text, fontWeight: '900', fontSize: 15 },
 });

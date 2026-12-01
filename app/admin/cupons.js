@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { supabase } from '../../supabaseConfig';
@@ -624,15 +624,15 @@ export default function AdminCupons() {
       {/* Header iFood Style */}
       <View style={s.header}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
-          <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+          <Feather name="arrow-left" size={22} color="#1F1B16" />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>Gestão de Cupons</Text>
+          <Text style={s.headerTitle}>Gestão de cupons</Text>
           <Text style={s.headerSub}>{activeCoupons.length} ativo(s) · {activeBannersCount} banner(s) no ar</Text>
         </View>
         <Pressable style={s.addBtn} onPress={() => openModal()}>
-          <Ionicons name="add" size={20} color="#FFF" />
-          <Text style={s.addBtnText}>Novo Cupom</Text>
+          <Feather name="plus" size={16} color="#FFF" />
+          <Text style={s.addBtnText}>Novo cupom</Text>
         </Pressable>
       </View>
 
@@ -651,14 +651,14 @@ export default function AdminCupons() {
           style={[s.filterTabBtn, filterTab === 'banners' && s.filterTabBtnActive]}
           onPress={() => setFilterTab('banners')}
         >
-          <Ionicons
-            name="images-outline"
-            size={13}
-            color={filterTab === 'banners' ? '#FFF' : '#C1440E'}
+          <Feather
+            name="image"
+            size={14}
+            color={filterTab === 'banners' ? '#FFF' : '#6B6157'}
             style={{ marginRight: 4 }}
           />
           <Text style={[s.filterTabBtnText, filterTab === 'banners' && s.filterTabBtnTextActive]}>
-            Banners Home ({activeBannersCount})
+            Banners home ({activeBannersCount})
           </Text>
         </Pressable>
 
@@ -679,7 +679,7 @@ export default function AdminCupons() {
           {filterTab === 'banners' ? (
             <>
               <View style={s.sectionHeaderRow}>
-                <Text style={s.sectionTitle}>Banners Promocionais da Home</Text>
+                <Text style={s.sectionTitle}>Banners promocionais da home</Text>
                 <View style={s.badgeCounter}>
                   <Text style={s.badgeCounterText}>{bannerCoupons.length}</Text>
                 </View>
@@ -687,7 +687,7 @@ export default function AdminCupons() {
 
               {bannerCoupons.length === 0 ? (
                 <View style={s.emptySection}>
-                  <Ionicons name="images-outline" size={28} color="#D1D5DB" />
+                  <Feather name="image" size={28} color="#9C9188" />
                   <Text style={s.emptySectionText}>Nenhum banner cadastrado</Text>
                   <Text style={[s.headerSub, { textAlign: 'center', marginTop: 4 }]}>
                     Edite ou crie um cupom e ative a opção "Destacar como Banner no Carrossel".
@@ -713,7 +713,7 @@ export default function AdminCupons() {
           ) : filterTab === 'active' ? (
             <>
               <View style={s.sectionHeaderRow}>
-                <Text style={s.sectionTitle}>Cupons Ativos</Text>
+                <Text style={s.sectionTitle}>Cupons ativos</Text>
                 <View style={s.badgeCounter}>
                   <Text style={s.badgeCounterText}>{activeCoupons.length}</Text>
                 </View>
@@ -721,7 +721,7 @@ export default function AdminCupons() {
 
               {activeCoupons.length === 0 ? (
                 <View style={s.emptySection}>
-                  <Ionicons name="ticket-outline" size={32} color="#D1D5DB" />
+                  <Feather name="tag" size={28} color="#9C9188" />
                   <Text style={s.emptySectionText}>Nenhum cupom ativo no momento</Text>
                 </View>
               ) : (
@@ -745,7 +745,7 @@ export default function AdminCupons() {
             <>
               {/* Cupons Ativos */}
               <View style={s.sectionHeaderRow}>
-                <Text style={s.sectionTitle}>Cupons Ativos</Text>
+                <Text style={s.sectionTitle}>Cupons ativos</Text>
                 <View style={s.badgeCounter}>
                   <Text style={s.badgeCounterText}>{activeCoupons.length}</Text>
                 </View>
@@ -753,7 +753,7 @@ export default function AdminCupons() {
 
               {activeCoupons.length === 0 ? (
                 <View style={s.emptySection}>
-                  <Ionicons name="ticket-outline" size={32} color="#D1D5DB" />
+                  <Feather name="tag" size={28} color="#9C9188" />
                   <Text style={s.emptySectionText}>Nenhum cupom ativo no momento</Text>
                 </View>
               ) : (
@@ -824,7 +824,7 @@ export default function AdminCupons() {
           <View style={s.modalHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={s.modalIconBg}>
-                <Ionicons name="ticket" size={18} color="#C1440E" />
+                <Feather name="tag" size={20} color="#1F1B16" />
               </View>
               <View>
                 <Text style={s.modalTitle}>{editingCoupon ? 'Editar Cupom' : 'Configurar Cupom'}</Text>
@@ -836,7 +836,7 @@ export default function AdminCupons() {
               </View>
             </View>
             <Pressable onPress={() => setModalVisible(false)} style={s.modalCloseBtn}>
-              <Ionicons name="close" size={22} color="#1A1A1A" />
+              <Feather name="x" size={20} color="#1F1B16" />
             </Pressable>
           </View>
 
@@ -978,7 +978,7 @@ export default function AdminCupons() {
                     style={[s.bannerPickBtn, { marginTop: 0 }]}
                     onPress={() => setLibraryModalVisible(true)}
                   >
-                    <Ionicons name="images-outline" size={15} color="#C1440E" style={{ marginRight: 6 }} />
+                    <Feather name="image" size={16} color="#C1440E" style={{ marginRight: 6 }} />
                     <Text style={s.bannerPickBtnText}>Abrir biblioteca completa</Text>
                   </Pressable>
 
@@ -1004,7 +1004,7 @@ export default function AdminCupons() {
                             updateField({ bannerImageUrl: '' });
                           }}
                         >
-                          <Ionicons name="trash-outline" size={13} color="#DC2626" />
+                          <Feather name="trash-2" size={14} color="#B91C1C" />
                           <Text style={s.bannerRemoveBtnText}>Remover</Text>
                         </Pressable>
                       </View>
@@ -1045,7 +1045,7 @@ export default function AdminCupons() {
                 <>
                   <Text style={s.fieldLabel}>Data de Expiração *</Text>
                   <Pressable style={s.inputDate} onPress={() => setShowDatePicker(true)}>
-                    <Ionicons name="calendar-outline" size={18} color="#C1440E" style={{ marginRight: 8 }} />
+                    <Feather name="calendar" size={18} color="#6B6157" style={{ marginRight: 8 }} />
                     <Text style={{ color: '#1A1A1A', fontWeight: '700', fontSize: 14 }}>
                       {formatExpiryPTBR(form.expiresAt)}
                     </Text>
@@ -1206,7 +1206,7 @@ export default function AdminCupons() {
                 onPress={() => setLibraryModalVisible(false)}
                 style={s.libraryModalCloseBtn}
               >
-                <Ionicons name="close" size={20} color="#1A1A1A" />
+                <Feather name="x" size={20} color="#1F1B16" />
               </Pressable>
             </View>
 
@@ -1247,7 +1247,7 @@ export default function AdminCupons() {
               </View>
             ) : libraryImages.length === 0 ? (
               <View style={s.libraryEmpty}>
-                <Ionicons name="images-outline" size={40} color="#D1D5DB" />
+                <Feather name="image" size={28} color="#9C9188" />
                 <Text style={s.libraryEmptyText}>Nenhuma imagem encontrada no banco.</Text>
                 <Text style={s.libraryEmptySub}>Você pode enviar da sua galeria pelo botão "Subir da Galeria".</Text>
               </View>
@@ -1285,7 +1285,7 @@ export default function AdminCupons() {
                       </View>
                       {form.bannerImageUrl === img.url && (
                         <View style={s.libraryCardCheck}>
-                          <Ionicons name="checkmark-circle" size={20} color="#059669" />
+                          <Feather name="check-circle" size={20} color="#15803D" />
                         </View>
                       )}
                     </Pressable>
@@ -1315,13 +1315,14 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
           <Pressable
             style={s.couponCodeBadge}
             onPress={() => onCopy(coupon.code, coupon.id)}
+            hitSlop={8}
           >
-            <Ionicons name="pricetag" size={13} color="#C1440E" />
+            <Feather name="tag" size={14} color="#6B6157" />
             <Text style={s.couponCodeText}>{coupon.code}</Text>
-            <Ionicons
-              name={isCopied ? "checkmark-circle" : "copy-outline"}
-              size={13}
-              color={isCopied ? "#059669" : "#9CA3AF"}
+            <Feather
+              name={isCopied ? "check-circle" : "copy"}
+              size={14}
+              color={isCopied ? "#15803D" : "#6B6157"}
             />
           </Pressable>
 
@@ -1333,13 +1334,13 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
             ) : null}
             {isHome ? (
               <View style={[s.statusPill, { backgroundColor: '#FEF3C7', flexDirection: 'row', alignItems: 'center', gap: 3 }]}>
-                <Ionicons name="home" size={10} color="#D97706" />
+                <Feather name="home" size={12} color="#92400E" />
                 <Text style={[s.statusPillText, { color: '#92400E' }]}>Vitrine</Text>
               </View>
             ) : null}
             {isBanner ? (
               <View style={[s.statusPill, { backgroundColor: '#DCFCE7', flexDirection: 'row', alignItems: 'center', gap: 3 }]}>
-                <Ionicons name="images" size={10} color="#15803D" />
+                <Feather name="image" size={12} color="#15803D" />
                 <Text style={[s.statusPillText, { color: '#15803D' }]}>Banner</Text>
               </View>
             ) : null}
@@ -1368,7 +1369,7 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
         <View style={s.metaContainer}>
           {coupon.min_order_value != null && (
             <View style={s.metaItem}>
-              <Ionicons name="cart-outline" size={13} color="#6B7280" />
+              <Feather name="shopping-cart" size={14} color="#6B6157" />
               <Text style={s.metaItemText}>
                 Mínimo: R$ {Number(coupon.min_order_value).toFixed(2)}
               </Text>
@@ -1376,14 +1377,14 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
           )}
 
           <View style={s.metaItem}>
-            <Ionicons name="people-outline" size={13} color="#6B7280" />
+            <Feather name="users" size={14} color="#6B6157" />
             <Text style={s.metaItemText}>
               Usos: {coupon.current_uses || 0}{coupon.max_uses ? `/${coupon.max_uses}` : ' (ilimitado)'}
             </Text>
           </View>
 
           <View style={s.metaItem}>
-            <Ionicons name="time-outline" size={13} color="#6B7280" />
+            <Feather name="clock" size={14} color="#6B6157" />
             <Text style={s.metaItemText}>
               Validade: {formatExpiry(coupon.expires_at)}
             </Text>
@@ -1405,8 +1406,8 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
                   isBanner ? s.bannerStatusTagActive : s.bannerStatusTagInactive,
                 ]}
               >
-                <Ionicons
-                  name={isBanner ? "images" : "images-outline"}
+                <Feather
+                  name="image"
                   size={12}
                   color={isBanner ? "#15803D" : "#6B7280"}
                 />
@@ -1416,7 +1417,7 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
                     isBanner ? { color: '#15803D' } : { color: '#6B7280' },
                   ]}
                 >
-                  {isBanner ? 'No Carrossel da Home' : 'Fora do Carrossel'}
+                  {isBanner ? 'No carrossel da home' : 'Fora do carrossel'}
                 </Text>
               </View>
               {coupon.badge_label ? (
@@ -1434,27 +1435,27 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
             style={s.toggleBtn}
             onPress={onToggle}
           >
-            <Ionicons
-              name={isActive ? "pause-circle-outline" : "play-circle-outline"}
+            <Feather
+              name={isActive ? "pause-circle" : "play-circle"}
               size={16}
-              color={isActive ? "#D97706" : "#059669"}
+              color={isActive ? "#C1440E" : "#15803D"}
             />
-            <Text style={[s.toggleBtnText, { color: isActive ? "#D97706" : "#059669" }]}>
+            <Text style={[s.toggleBtnText, { color: isActive ? "#C1440E" : "#15803D" }]}>
               {isActive ? 'Pausar' : 'Ativar'}
             </Text>
           </Pressable>
 
           <Pressable
-            style={[s.toggleBtn, isHome && { backgroundColor: '#FEF3C7' }]}
+            style={[s.toggleBtn, isHome && { backgroundColor: '#FEF8EC' }]}
             onPress={onToggleHome}
           >
-            <Ionicons
-              name={isHome ? "home" : "home-outline"}
-              size={15}
-              color={isHome ? "#D97706" : "#6B7280"}
+            <Feather
+              name="home"
+              size={16}
+              color={isHome ? "#A16207" : "#6B6157"}
             />
-            <Text style={[s.toggleBtnText, { color: isHome ? "#D97706" : "#6B7280" }]}>
-              {isHome ? 'Vitrine' : 'Pôr Vitrine'}
+            <Text style={[s.toggleBtnText, { color: isHome ? "#A16207" : "#6B6157" }]}>
+              {isHome ? 'Vitrine' : 'Pôr vitrine'}
             </Text>
           </Pressable>
 
@@ -1466,18 +1467,18 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
               ]}
               onPress={onToggleBanner}
             >
-              <Ionicons
-                name={isBanner ? "images" : "images-outline"}
-                size={15}
-                color={isBanner ? "#15803D" : "#6B7280"}
+              <Feather
+                name="image"
+                size={16}
+                color={isBanner ? "#15803D" : "#6B6157"}
               />
               <Text
                 style={[
                   s.toggleBtnText,
-                  { color: isBanner ? "#15803D" : "#6B7280" },
+                  { color: isBanner ? "#15803D" : "#6B6157" },
                 ]}
               >
-                {isBanner ? 'Banner No Ar' : 'Pôr Banner'}
+                {isBanner ? 'Banner no ar' : 'Pôr banner'}
               </Text>
             </Pressable>
           ) : null}
@@ -1485,10 +1486,10 @@ function TicketCard({ coupon, formatExpiry, copiedId, onCopy, onEdit, onDelete, 
 
         <View style={s.actionBtnsGroup}>
           <Pressable style={s.actionBtn} onPress={onEdit} accessibilityRole="button" accessibilityLabel="Editar cupom" hitSlop={4}>
-            <Ionicons name="pencil" size={17} color="#374151" />
+            <Feather name="edit-2" size={18} color="#1F1B16" />
           </Pressable>
           <Pressable style={[s.actionBtn, s.deleteActionBtn]} onPress={onDelete} accessibilityRole="button" accessibilityLabel="Excluir cupom" hitSlop={4}>
-            <Ionicons name="trash-outline" size={17} color="#DC2626" />
+            <Feather name="trash-2" size={18} color="#B91C1C" />
           </Pressable>
         </View>
       </View>
@@ -1527,12 +1528,12 @@ const s = StyleSheet.create({
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   sectionTitle: { fontSize: 14, fontWeight: '900', color: '#1A1A1A' },
   badgeCounter: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#F7F4EF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
   },
-  badgeCounterText: { fontSize: 11, fontWeight: '900', color: '#92400E' },
+  badgeCounterText: { fontSize: 11, fontWeight: '900', color: '#6B6157' },
   emptySection: {
     backgroundColor: '#FFF',
     borderRadius: 12,
@@ -1542,7 +1543,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#F3F4F6',
   },
-  emptySectionText: { color: '#9CA3AF', fontWeight: '700', fontSize: 13, marginTop: 6 },
+  emptySectionText: { color: '#6B6157', fontWeight: '700', fontSize: 13, marginTop: 6 },
 
   // Ticket Card
   ticketCard: {
@@ -1570,18 +1571,18 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#F7F4EF',
     paddingHorizontal: 8,
     paddingVertical: 4,
     minHeight: 28,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#ECE7E0',
   },
   couponCodeText: {
     fontSize: 13,
     fontWeight: '900',
-    color: '#92400E',
+    color: '#1F1B16',
     letterSpacing: 0.5,
   },
   statusPill: {
@@ -1591,7 +1592,7 @@ const s = StyleSheet.create({
   },
   statusPillActive: { backgroundColor: '#D1FAE5' },
   statusPillInactive: { backgroundColor: '#E5E7EB' },
-  statusPillText: { fontSize: 11, fontWeight: '900', textTransform: 'uppercase' },
+  statusPillText: { fontSize: 11, fontWeight: '800' },
   statusPillTextActive: { color: '#065F46' },
   statusPillTextInactive: { color: '#4B5563' },
   discountValueRow: { marginTop: 2 },
@@ -1651,14 +1652,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    minHeight: 36,
+    minHeight: 40,
     borderRadius: 8,
   },
   toggleBtnText: { fontSize: 12, fontWeight: '800' },
   actionBtnsGroup: { flexDirection: 'row', gap: 6 },
   actionBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
@@ -1666,7 +1667,7 @@ const s = StyleSheet.create({
   },
   actionBtnText: { fontSize: 12, fontWeight: '700', color: '#374151' },
   deleteActionBtn: { backgroundColor: '#FEE2E2' },
-  deleteActionBtnText: { fontSize: 12, fontWeight: '700', color: '#DC2626' },
+  deleteActionBtnText: { fontSize: 12, fontWeight: '700', color: '#B91C1C' },
 
   // Modal
   sheet: {
@@ -1687,10 +1688,8 @@ const s = StyleSheet.create({
     borderBottomColor: '#F0F0F0',
   },
   modalIconBg: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: '#FEF3C7',
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1840,7 +1839,7 @@ const s = StyleSheet.create({
   bannerRemoveBtnText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#DC2626',
+    color: '#B91C1C',
   },
   bannerPreviewContainer: {
     height: 120,
@@ -1880,8 +1879,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
-    minHeight: 32,
-    borderRadius: 16,
+    minHeight: 40,
+    borderRadius: 20,
     backgroundColor: '#F3F4F6',
   },
   filterTabBtnActive: {

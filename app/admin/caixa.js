@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { COLORS } from '../../constants/theme';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { supabase } from '../../supabaseConfig';
 import { AdminDashboardSkeleton } from '../../components/Skeleton';
@@ -298,19 +299,19 @@ export default function AdminCaixa() {
   const todayAvgTicket = stats.completedOrders > 0 ? stats.totalSales / stats.completedOrders : 0;
 
   const STAT_CARDS = [
-    { label: 'Pedidos Hoje', value: stats.totalOrders, sub: `${stats.pendingOrders} pendentes`, icon: 'receipt-outline', color: '#2563EB', bg: '#DBEAFE' },
-    { label: 'Entregues', value: stats.completedOrders, sub: 'Concluídos', icon: 'checkmark-done-circle-outline', color: '#059669', bg: '#D1FAE5' },
+    { label: 'Pedidos Hoje', value: stats.totalOrders, sub: `${stats.pendingOrders} pendentes` },
+    { label: 'Entregues', value: stats.completedOrders, sub: 'Concluídos' },
     { 
       label: 'Ticket Médio', 
       value: showRevenue ? `R$ ${todayAvgTicket.toFixed(2).replace('.', ',')}` : '••••',
       sub: 'Média por pedido',
-      icon: 'pricetag-outline', color: '#9333EA', bg: '#F3E8FF', isRevenue: true,
+      isRevenue: true,
     },
     {
       label: 'Faturamento',
       value: showRevenue ? `R$ ${stats.totalSales.toFixed(2).replace('.', ',')}` : '••••',
       sub: 'Vendas hoje',
-      icon: 'cash-outline', color: '#D97706', bg: '#FEF3C7', isRevenue: true,
+      isRevenue: true,
     },
   ];
 
@@ -319,17 +320,17 @@ export default function AdminCaixa() {
       {/* Header iFood Financial Standard */}
       <View style={s.header}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
-          <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.headerTitle} numberOfLines={1}>Caixa</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Pressable onPress={handleExportSummary} style={s.actionBtn} hitSlop={8}>
-            <Ionicons name="share-outline" size={20} color="#4B5563" />
+            <Feather name="share" size={20} color={COLORS.text} />
           </Pressable>
           <Pressable onPress={() => { setRefreshing(true); loadData(); }} style={s.actionBtn} hitSlop={8}>
-            {refreshing ? <ThreeDotsLoader color="#E3A008" dotSize={5} /> : <Ionicons name="refresh-outline" size={20} color="#E3A008" />}
+            {refreshing ? <ThreeDotsLoader color={COLORS.primaryText} dotSize={5} /> : <Feather name="refresh-cw" size={20} color={COLORS.text} />}
           </Pressable>
         </View>
       </View>
@@ -343,11 +344,10 @@ export default function AdminCaixa() {
             {STAT_CARDS.map((stat, i) => (
               <View key={i} style={s.statCard}>
                 <View style={s.statCardTop}>
-                  <Ionicons name={stat.icon} size={14} color={stat.color} />
                   <Text style={s.statLabel} numberOfLines={1}>{stat.label}</Text>
                   {stat.isRevenue && (
                     <Pressable onPress={() => setShowRevenue(v => !v)} hitSlop={12} style={s.eyeBtn}>
-                      <Ionicons name={showRevenue ? 'eye-off-outline' : 'eye-outline'} size={16} color="#78716C" />
+                      <Feather name={showRevenue ? 'eye-off' : 'eye'} size={16} color={COLORS.textSecondary} />
                     </Pressable>
                   )}
                 </View>
@@ -409,7 +409,7 @@ export default function AdminCaixa() {
 
           {filteredSalesHistory.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="receipt-outline" size={32} color="#A8A29E" />
+              <Feather name="file-text" size={32} color={COLORS.textMuted} />
               <Text style={s.emptyText}>Nenhum fechamento no período</Text>
             </View>
           ) : (
@@ -435,7 +435,7 @@ export default function AdminCaixa() {
                     </View>
                     <View style={s.dayRight}>
                       <Text style={s.dayTotal}>{showRevenue ? `R$ ${day.total.toFixed(2).replace('.', ',')}` : '••••'}</Text>
-                      <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={16} color="#9CA3AF" />
+                      <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color={COLORS.textMuted} />
                     </View>
                   </Pressable>
 
@@ -446,8 +446,8 @@ export default function AdminCaixa() {
                       {expandedBreakdown && (
                         <View style={s.splitCard}>
                           <View style={s.splitItem}>
-                            <Ionicons name="qr-code-outline" size={14} color="#0D9488" />
-                            <Text style={s.splitLabel}>PIX</Text>
+                            <Feather name="zap" size={16} color={COLORS.textSecondary} />
+                            <Text style={s.splitLabel}>Pix</Text>
                             <Text style={s.splitVal}>
                               {showRevenue ? `R$ ${expandedBreakdown.pix.toFixed(2).replace('.', ',')}` : '••••'}
                             </Text>
@@ -455,7 +455,7 @@ export default function AdminCaixa() {
                           </View>
                           <View style={s.splitDivider} />
                           <View style={s.splitItem}>
-                            <Ionicons name="cash-outline" size={14} color="#059669" />
+                            <Feather name="dollar-sign" size={16} color={COLORS.textSecondary} />
                             <Text style={s.splitLabel}>Dinheiro</Text>
                             <Text style={s.splitVal}>
                               {showRevenue ? `R$ ${expandedBreakdown.dinheiro.toFixed(2).replace('.', ',')}` : '••••'}
@@ -464,7 +464,7 @@ export default function AdminCaixa() {
                           </View>
                           <View style={s.splitDivider} />
                           <View style={s.splitItem}>
-                            <Ionicons name="card-outline" size={14} color="#2563EB" />
+                            <Feather name="credit-card" size={16} color={COLORS.textSecondary} />
                             <Text style={s.splitLabel}>Cartão</Text>
                             <Text style={s.splitVal}>
                               {showRevenue ? `R$ ${expandedBreakdown.cartao.toFixed(2).replace('.', ',')}` : '••••'}
@@ -475,7 +475,7 @@ export default function AdminCaixa() {
                       )}
 
                       {loadingDate === day.date ? (
-                        <ActivityIndicator color="#E3A008" style={{ margin: 16 }} />
+                        <ActivityIndicator color={COLORS.primaryText} style={{ margin: 16 }} />
                       ) : (
                         (dateOrders[day.date] || []).map(order => (
                           <Pressable key={order.id} style={s.orderRow} onPress={() => { setSelectedOrder(order); setDetailsVisible(true); }}>
@@ -499,7 +499,7 @@ export default function AdminCaixa() {
                               style={s.deleteBtn}
                               hitSlop={8}
                             >
-                              <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                              <Feather name="trash-2" size={20} color="#B91C1C" />
                             </Pressable>
                           </Pressable>
                         ))
@@ -527,17 +527,17 @@ export default function AdminCaixa() {
             <View style={s.modalHeader}>
               <View>
                 <Text style={s.modalTitle}>Pedido #{selectedOrder.orderNumber}</Text>
-                <Text style={s.modalSub}>Entregue · {selectedOrder.deliveryType === 'delivery' ? 'ENTREGA' : 'RETIRADA'}</Text>
+                <Text style={s.modalSub}>Entregue · {selectedOrder.deliveryType === 'delivery' ? 'Entrega' : 'Retirada'}</Text>
               </View>
               <Pressable onPress={() => setDetailsVisible(false)} style={s.modalCloseBtn}>
-                <Ionicons name="close" size={20} color="#FFF" />
+                <Feather name="x" size={20} color={COLORS.text} />
               </Pressable>
             </View>
 
               <ScrollView contentContainerStyle={s.modalBody}>
-                <InfoRow icon="call-outline" label="WhatsApp" value={selectedOrder.customerPhone} />
+                <InfoRow icon="phone" label="WhatsApp" value={selectedOrder.customerPhone} />
                 <InfoRow 
-                  icon="location-outline" 
+                  icon="map-pin" 
                   label="Endereço" 
                   value={
                     selectedOrder.deliveryType === 'delivery' 
@@ -545,7 +545,7 @@ export default function AdminCaixa() {
                       : 'Retirada na loja pelo cliente'
                   } 
                 />
-                <InfoRow icon="card-outline" label="Forma de Pagamento" value={(selectedOrder.paymentMethod || '').toUpperCase()} />
+                <InfoRow icon="credit-card" label="Forma de Pagamento" value={(selectedOrder.paymentMethod || '').toUpperCase()} />
 
                 <Text style={[s.sectionTitle, { marginTop: 18 }]}>Itens do Pedido</Text>
                 {selectedOrder.items.map((item, i) => (
@@ -578,8 +578,8 @@ export default function AdminCaixa() {
                   </View>
                   {selectedOrder.discountAmount ? (
                     <View style={s.subtotalRow}>
-                      <Text style={[s.subtotalLabel, { color: '#059669' }]}>Desconto</Text>
-                      <Text style={[s.subtotalVal, { color: '#059669' }]}>
+                      <Text style={[s.subtotalLabel, { color: '#15803D' }]}>Desconto</Text>
+                      <Text style={[s.subtotalVal, { color: '#15803D' }]}>
                         - R$ {selectedOrder.discountAmount.toFixed(2).replace('.', ',')}
                       </Text>
                     </View>
@@ -591,7 +591,7 @@ export default function AdminCaixa() {
                 </View>
 
                 <Pressable style={s.deleteBtnFull} onPress={() => handleDelete(selectedOrder)}>
-                  <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                  <Feather name="trash-2" size={16} color="#B91C1C" />
                   <Text style={s.deleteBtnText}>Excluir pedido do caixa</Text>
                 </Pressable>
               </ScrollView>
@@ -606,7 +606,9 @@ export default function AdminCaixa() {
 function InfoRow({ icon, label, value }) {
   return (
     <View style={s.infoRow}>
-      <Ionicons name={icon} size={16} color="#9CA3AF" style={{ marginRight: 10 }} />
+      <View style={s.infoIcon}>
+        <Feather name={icon} size={20} color={COLORS.textSecondary} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={s.infoLabel}>{label}</Text>
         <Text style={s.infoValue}>{value || '—'}</Text>
@@ -627,12 +629,12 @@ const s = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
     gap: 8
   },
-  backBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#0F172A' },
+  backBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: COLORS.borderLight, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
   headerSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
   badgeIFood: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   badgeIFoodText: { fontSize: 9, fontWeight: '800', color: '#B45309' },
-  actionBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
+  actionBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.borderLight, borderRadius: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
   listContent: { padding: 12, paddingBottom: 24, gap: 10 },
 
@@ -650,7 +652,7 @@ const s = StyleSheet.create({
   statCardTop: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 20 },
   statIconBg: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   eyeBtn: { marginLeft: 'auto', padding: 2 },
-  statLabel: { flexShrink: 1, fontSize: 11, fontWeight: '700', color: '#57534E', textTransform: 'uppercase', letterSpacing: 0.3 },
+  statLabel: { flexShrink: 1, fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
   statValue: { fontSize: 19, fontWeight: '900', color: '#0F172A', marginTop: 2 },
   statSub: { fontSize: 11, fontWeight: '500', color: '#78716C', marginTop: 1 },
 
@@ -682,7 +684,7 @@ const s = StyleSheet.create({
   },
   summaryCol: { flex: 1 },
   summaryColDivider: { width: 1, height: 28, backgroundColor: '#FCD34D', marginHorizontal: 12 },
-  summaryColLabel: { fontSize: 11, fontWeight: '700', color: '#92400E', textTransform: 'uppercase' },
+  summaryColLabel: { fontSize: 12, fontWeight: '700', color: '#92400E' },
   summaryColValue: { fontSize: 17, fontWeight: '900', color: '#78350F', marginTop: 1 },
   summaryColValueSmall: { fontSize: 15, fontWeight: '900', color: '#0F172A', marginTop: 1 },
 
@@ -705,8 +707,8 @@ const s = StyleSheet.create({
   dayIconBg: { width: 42, height: 42, backgroundColor: '#FEF3C7', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   dayDateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dayDate: { fontSize: 14, fontWeight: '700', color: '#0F172A', flexShrink: 1, textTransform: 'capitalize' },
-  todayBadge: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  todayBadgeText: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  todayBadge: { backgroundColor: COLORS.warningBg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  todayBadgeText: { fontSize: 11, fontWeight: '800', color: COLORS.primaryText },
   dayCount: { fontSize: 12, color: '#57534E', fontWeight: '500', marginTop: 2 },
   dayRight: { alignItems: 'flex-end', gap: 4 },
   dayTotal: { fontSize: 15, fontWeight: '900', color: '#0F172A' },
@@ -724,7 +726,7 @@ const s = StyleSheet.create({
   },
   splitItem: { flex: 1, alignItems: 'center', gap: 2 },
   splitDivider: { width: 1, backgroundColor: '#E2E8F0', marginVertical: 2 },
-  splitLabel: { fontSize: 11, fontWeight: '800', color: '#64748B', textTransform: 'uppercase' },
+  splitLabel: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
   splitVal: { fontSize: 13, fontWeight: '900', color: '#0F172A' },
   splitSub: { fontSize: 11, fontWeight: '700', color: '#78716C' },
 
@@ -745,8 +747,8 @@ const s = StyleSheet.create({
   orderName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
   orderMeta: { fontSize: 12, color: '#57534E', fontWeight: '500', marginTop: 1 },
   orderTotal: { fontSize: 13, fontWeight: '900', color: '#0F172A' },
-  orderDiscount: { fontSize: 11, fontWeight: '700', color: '#059669' },
-  deleteBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  orderDiscount: { fontSize: 11, fontWeight: '700', color: '#15803D' },
+  deleteBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 
   sheet: {
     backgroundColor: '#F8FAFC',
@@ -755,15 +757,16 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   modalContainer: { flex: 1, backgroundColor: '#F8FAFC' },
-  modalHeader: { backgroundColor: '#E3A008', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
-  modalSub: { fontSize: 11, color: 'rgba(255,255,255,0.85)', fontWeight: '700', marginTop: 2 },
-  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10 },
+  modalHeader: { backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: COLORS.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
+  modalTitle: { fontSize: 18, fontWeight: '900', color: COLORS.text },
+  modalSub: { fontSize: 12, color: COLORS.textSecondary, fontWeight: '700', marginTop: 2 },
+  modalCloseBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.borderLight, borderRadius: 12 },
   modalBody: { padding: 12, paddingBottom: 24 },
   infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  infoLabel: { fontSize: 11, fontWeight: '700', color: '#57534E', textTransform: 'uppercase' },
+  infoIcon: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  infoLabel: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
   infoValue: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginTop: 1 },
-  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  sectionTitle: { fontSize: 13, fontWeight: '800', color: COLORS.text, marginBottom: 8 },
   itemLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
   itemQty: { fontSize: 13, fontWeight: '900', color: '#C1440E', width: 26 },
   itemName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
@@ -777,9 +780,9 @@ const s = StyleSheet.create({
   totalLabel: { fontSize: 14, fontWeight: '800', color: '#0F172A' },
   totalValue: { fontSize: 20, fontWeight: '900', color: '#C1440E' },
   notesBox: { marginVertical: 8, padding: 10, backgroundColor: '#FFFBEB', borderRadius: 10, borderWidth: 1, borderColor: '#FEF3C7' },
-  notesTitle: { fontSize: 11, fontWeight: '800', color: '#B45309', textTransform: 'uppercase', marginBottom: 2 },
+  notesTitle: { fontSize: 12, fontWeight: '800', color: '#92400E', marginBottom: 2 },
   notesText: { fontSize: 13, color: '#78350F', fontWeight: '500', lineHeight: 18 },
   deleteBtnFull: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, height: 40, borderRadius: 10, borderWidth: 1,
- borderColor: '#FEE2E2', backgroundColor: '#FFF' },
-  deleteBtnText: { fontSize: 13, fontWeight: '700', color: '#DC2626' },
+ borderColor: '#FECACA', backgroundColor: '#FFF' },
+  deleteBtnText: { fontSize: 13, fontWeight: '700', color: '#B91C1C' },
 });

@@ -5,12 +5,13 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../supabaseConfig';
 import { isAdminUser, checkIsAdmin } from '../../utils/isAdmin';
 import { AdminListSkeleton } from '../../components/Skeleton';
 import { showThemedAlert } from '../../components/ThemedAlert';
+import { COLORS } from '../../constants/theme';
 
 const OWNER_EMAILS = ['enzzobaraldo2008@gmail.com', 'maraysis9010@gmail.com'];
 
@@ -228,16 +229,16 @@ export default function AdminAdministradores() {
     <View style={s.container}>
       {/* Header — padrão iFood Partner com paleta Batata Top */}
       <View style={[s.header, { paddingTop: insets.top + 6 }]}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
-          <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={({ pressed }) => [s.backBtn, pressed && s.iconBtnPressed]} hitSlop={10} accessibilityLabel="Voltar">
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={s.headerTitleContainer}>
           <Text style={s.headerTitle} numberOfLines={1}>
             Acessos <Text style={s.headerSubtitle}>· {admins.length} membro(s)</Text>
           </Text>
         </View>
-        <Pressable style={s.headerRefreshBtn} onPress={loadAdmins} disabled={loading} hitSlop={6} accessibilityLabel="Atualizar lista">
-          <Ionicons name="refresh" size={20} color="#C1440E" />
+        <Pressable style={({ pressed }) => [s.headerRefreshBtn, pressed && s.iconBtnPressed]} onPress={loadAdmins} disabled={loading} hitSlop={6} accessibilityLabel="Atualizar lista">
+          <Feather name="refresh-cw" size={20} color={COLORS.text} />
         </Pressable>
       </View>
 
@@ -249,15 +250,15 @@ export default function AdminAdministradores() {
         {/* Quick Stats Bar */}
         <View style={s.statsRow}>
           <View style={s.statCard}>
-            <Text style={s.statLabel}>TOTAL</Text>
+            <Text style={s.statLabel}>Total</Text>
             <Text style={s.statValue}>{admins.length}</Text>
           </View>
-          <View style={[s.statCard, s.statCardHighlight]}>
-            <Text style={[s.statLabel, { color: '#92400E' }]}>DONOS</Text>
-            <Text style={[s.statValue, { color: '#78350F' }]}>{ownersCount}</Text>
+          <View style={s.statCard}>
+            <Text style={s.statLabel}>Donos</Text>
+            <Text style={s.statValue}>{ownersCount}</Text>
           </View>
           <View style={s.statCard}>
-            <Text style={s.statLabel}>ADMINS</Text>
+            <Text style={s.statLabel}>Admins</Text>
             <Text style={s.statValue}>{teamCount < 0 ? 0 : teamCount}</Text>
           </View>
         </View>
@@ -269,7 +270,7 @@ export default function AdminAdministradores() {
 
             <View style={s.inviteRow}>
             <View style={s.inputContainer}>
-              <Ionicons name="mail-outline" size={18} color="#9CA3AF" style={s.inputIcon} />
+              <Feather name="mail" size={16} color={COLORS.textMuted} style={s.inputIcon} />
               <TextInput
                 style={s.input}
                 value={newEmail}
@@ -292,7 +293,7 @@ export default function AdminAdministradores() {
                 <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
               ) : (
                 <>
-                  <Ionicons name="key-outline" size={16} color="#FFFFFF" />
+                  <Feather name="key" size={16} color="#FFFFFF" />
                   <Text style={s.addBtnText}>Conceder</Text>
                 </>
               )}
@@ -302,7 +303,7 @@ export default function AdminAdministradores() {
         ) : (
           <View style={[s.sectionCard, s.ownerWarningCard]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Ionicons name="lock-closed-outline" size={16} color="#B45309" />
+              <Feather name="lock" size={16} color={COLORS.textSecondary} />
               <Text style={s.ownerWarningText}>
                 Só proprietários podem adicionar ou remover acessos.
               </Text>
@@ -312,16 +313,16 @@ export default function AdminAdministradores() {
 
         {/* Search & List Header */}
         <View style={s.listHeaderRow}>
-          <Text style={s.listSectionTitle}>Membros com Acesso</Text>
-          <Pressable style={s.refreshBtn} onPress={loadAdmins} disabled={loading}>
-            <Ionicons name="refresh" size={14} color="#C1440E" />
+          <Text style={s.listSectionTitle}>Membros com acesso</Text>
+          <Pressable style={({ pressed }) => [s.refreshBtn, pressed && s.iconBtnPressed]} onPress={loadAdmins} disabled={loading}>
+            <Feather name="refresh-cw" size={14} color={COLORS.text} />
             <Text style={s.refreshBtnText}>Atualizar</Text>
           </Pressable>
         </View>
 
         {/* Search Input */}
         <View style={s.searchContainer}>
-          <Ionicons name="search" size={16} color="#9CA3AF" style={{ marginRight: 8 }} />
+          <Feather name="search" size={16} color={COLORS.textMuted} style={{ marginRight: 8 }} />
           <TextInput
             style={s.searchInput}
             value={searchTerm}
@@ -332,8 +333,8 @@ export default function AdminAdministradores() {
             autoCorrect={false}
           />
           {searchTerm.length > 0 && (
-            <Pressable onPress={() => setSearchTerm('')} hitSlop={8}>
-              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+            <Pressable onPress={() => setSearchTerm('')} hitSlop={8} style={s.clearBtn} accessibilityLabel="Limpar busca">
+              <Feather name="x" size={16} color={COLORS.textMuted} />
             </Pressable>
           )}
         </View>
@@ -346,17 +347,17 @@ export default function AdminAdministradores() {
           </View>
         ) : loadError ? (
           <View style={s.emptyContainer}>
-            <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
+            <Feather name="alert-circle" size={28} color="#B91C1C" />
             <Text style={s.emptyTitle}>Erro ao carregar administradores</Text>
             <Text style={s.emptySub}>Verifique a conexão e tente novamente.</Text>
-            <Pressable style={[s.refreshBtn, { marginTop: 8 }]} onPress={loadAdmins}>
-              <Ionicons name="refresh" size={14} color="#C1440E" />
+            <Pressable style={({ pressed }) => [s.refreshBtn, { marginTop: 8 }, pressed && s.iconBtnPressed]} onPress={loadAdmins}>
+              <Feather name="refresh-cw" size={14} color={COLORS.text} />
               <Text style={s.refreshBtnText}>Tentar novamente</Text>
             </Pressable>
           </View>
         ) : filteredAdmins.length === 0 ? (
           <View style={s.emptyContainer}>
-            <Ionicons name="shield-outline" size={32} color="#A8A29E" />
+            <Feather name="users" size={28} color={COLORS.textMuted} />
             <Text style={s.emptyTitle}>
               {searchTerm ? 'Nenhum resultado para a busca' : 'Nenhum administrador encontrado'}
             </Text>
@@ -395,7 +396,6 @@ export default function AdminAdministradores() {
                       <View style={s.badgesRow}>
                         {isOwner ? (
                           <View style={s.ownerBadge}>
-                            <Ionicons name="ribbon" size={10} color="#92400E" />
                             <Text style={s.ownerBadgeText}>Proprietário</Text>
                           </View>
                         ) : (
@@ -424,15 +424,16 @@ export default function AdminAdministradores() {
                     {/* Botão Revogar Acesso */}
                     {isCurrentUserOwner && !isOwner && !isSelf && (
                       <Pressable
-                        style={[s.removeBtn, isRemoving && s.btnDisabled]}
+                        style={({ pressed }) => [s.removeBtn, pressed && s.iconBtnPressed, isRemoving && s.btnDisabled]}
                         onPress={() => handleConfirmRemove(adm)}
                         disabled={isRemoving}
                         hitSlop={6}
+                        accessibilityLabel="Revogar acesso"
                       >
                         {isRemoving ? (
-                          <ThreeDotsLoader color="#DC2626" dotSize={6} />
+                          <ThreeDotsLoader color="#B91C1C" dotSize={6} />
                         ) : (
-                          <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                          <Feather name="trash-2" size={16} color="#B91C1C" />
                         )}
                       </Pressable>
                     )}
@@ -472,7 +473,6 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -480,7 +480,16 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBtnPressed: {
+    backgroundColor: COLORS.backgroundElevated,
+  },
+  clearBtn: {
+    width: 40,
+    height: 40,
+    marginRight: -10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -542,15 +551,10 @@ const s = StyleSheet.create({
     borderColor: '#E5E7EB',
     alignItems: 'center',
   },
-  statCardHighlight: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
-  },
   statLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B7280',
-    letterSpacing: 0.5,
+    color: COLORS.textSecondary,
   },
   statValue: {
     fontSize: 17,
@@ -599,14 +603,12 @@ const s = StyleSheet.create({
     marginTop: 1,
   },
   ownerWarningCard: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
     paddingVertical: 10,
   },
   ownerWarningText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#92400E',
+    color: COLORS.textSecondary,
     flex: 1,
     lineHeight: 16,
   },
@@ -665,15 +667,17 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    minHeight: 36,
+    minHeight: 40,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: '#FFFFFF',
   },
   refreshBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#C1440E',
+    color: COLORS.text,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -717,24 +721,24 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarOwner: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.backgroundElevated,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.border,
   },
   avatarAdmin: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.backgroundElevated,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.border,
   },
   avatarInitials: {
     fontSize: 13,
     fontWeight: '900',
   },
   avatarInitialsOwner: {
-    color: '#92400E',
+    color: COLORS.primaryText,
   },
   avatarInitialsAdmin: {
-    color: '#4B5563',
+    color: COLORS.textSecondary,
   },
   adminTextCol: {
     flex: 1,
@@ -759,18 +763,17 @@ const s = StyleSheet.create({
   ownerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.warningBg,
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.warningBorder,
   },
   ownerBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#92400E',
+    color: COLORS.primaryText,
   },
   adminBadge: {
     backgroundColor: '#F3F4F6',
@@ -800,23 +803,19 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 6,
+    paddingHorizontal: 2,
     paddingVertical: 1.5,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
   },
   activeDot: {
-    width: 5,
-    height: 5,
+    width: 6,
+    height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#15803D',
   },
   activeBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#065F46',
+    color: '#15803D',
   },
   permissionsRow: {
     flexDirection: 'row',
@@ -840,7 +839,9 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 8,
-    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

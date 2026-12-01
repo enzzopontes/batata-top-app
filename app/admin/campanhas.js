@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../supabaseConfig';
@@ -26,8 +26,8 @@ const THEME = {
   textDark: '#1F1B16',
   textMuted: '#78716C',
   border: '#E7E5E4',
-  success: '#16A34A',
-  error: '#DC2626',
+  success: '#15803D',
+  error: '#B91C1C',
 };
 
 export default function AdminCampanhas() {
@@ -243,8 +243,8 @@ export default function AdminCampanhas() {
         );
       case 'processing':
         return (
-          <View style={[s.badge, { backgroundColor: '#DBEAFE' }]}>
-            <Text style={[s.badgeText, { color: '#1D4ED8' }]}>Disparando...</Text>
+          <View style={[s.badge, { backgroundColor: '#FBEDE6' }]}>
+            <Text style={[s.badgeText, { color: '#C1440E' }]}>Disparando...</Text>
           </View>
         );
       case 'completed':
@@ -279,14 +279,14 @@ export default function AdminCampanhas() {
       {/* Top Bar */}
       <View style={s.topBar}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={THEME.textDark} />
+          <Feather name="arrow-left" size={22} color={THEME.textDark} />
         </Pressable>
-        <Text style={s.topBarTitle}>Campanhas Push</Text>
+        <Text style={s.topBarTitle}>Campanhas push</Text>
         <Pressable
           onPress={() => setModalVisible(true)}
           style={s.createBtn}
         >
-          <Ionicons name="add" size={20} color="#FFF" />
+          <Feather name="plus" size={16} color="#FFF" />
           <Text style={s.createBtnText}>Nova</Text>
         </Pressable>
       </View>
@@ -294,21 +294,18 @@ export default function AdminCampanhas() {
       {/* Cards de Métricas / Resumo */}
       <View style={s.metricsRow}>
         <View style={s.metricCard}>
-          <Ionicons name="phone-portrait" size={16} color={THEME.primary} />
           <Text style={s.metricValue}>{tokenCount}</Text>
-          <Text style={s.metricLabel}>Aparelhos Ativos</Text>
+          <Text style={s.metricLabel}>Aparelhos ativos</Text>
         </View>
 
         <View style={s.metricCard}>
-          <Ionicons name="paper-plane" size={16} color={THEME.terracotta} />
           <Text style={s.metricValue}>
             {campaigns.filter((c) => c.status === 'completed').length}
           </Text>
-          <Text style={s.metricLabel}>Disparos Feitos</Text>
+          <Text style={s.metricLabel}>Disparos feitos</Text>
         </View>
 
         <View style={s.metricCard}>
-          <Ionicons name="time" size={16} color="#2563EB" />
           <Text style={s.metricValue}>{scheduledCampaigns.length}</Text>
           <Text style={s.metricLabel}>Agendadas</Text>
         </View>
@@ -350,19 +347,19 @@ export default function AdminCampanhas() {
           <ActivityIndicator size="small" color={THEME.terracotta} style={{ marginTop: 20 }} />
         ) : loadError ? (
           <View style={s.emptyState}>
-            <Ionicons name="alert-circle-outline" size={32} color={THEME.error} />
+            <Feather name="alert-circle" size={28} color={THEME.error} />
             <Text style={s.emptyTitle}>Erro ao carregar campanhas</Text>
             <Text style={s.emptySub}>
               Não foi possível carregar os dados. Verifique sua conexão e tente novamente.
             </Text>
             <Pressable style={[s.createBtn, { marginTop: 14 }]} onPress={loadData}>
-              <Ionicons name="refresh" size={16} color="#FFF" />
+              <Feather name="refresh-cw" size={16} color="#FFF" />
               <Text style={s.createBtnText}>Tentar novamente</Text>
             </Pressable>
           </View>
         ) : currentList.length === 0 ? (
           <View style={s.emptyState}>
-            <Ionicons name="notifications-off-outline" size={32} color={THEME.textMuted} />
+            <Feather name="bell-off" size={28} color={THEME.textMuted} />
             <Text style={s.emptyTitle}>Nenhuma campanha aqui</Text>
             <Text style={s.emptySub}>
               {activeTab === 'scheduled'
@@ -394,7 +391,7 @@ export default function AdminCampanhas() {
                 {/* Cupom Atrelado */}
                 {hasCoupon ? (
                   <View style={s.couponRow}>
-                    <Ionicons name="pricetag" size={14} color="#C1440E" />
+                    <Feather name="tag" size={14} color={THEME.textMuted} />
                     <Text style={s.couponCodeText}>
                       Cupom: <Text style={s.couponCodeBold}>{item.coupons.code}</Text>
                     </Text>
@@ -428,11 +425,11 @@ export default function AdminCampanhas() {
                         disabled={isProcessing}
                       >
                         {isProcessing ? (
-                          <ActivityIndicator size="small" color="#FFF" />
+                          <ActivityIndicator size="small" color={THEME.textDark} />
                         ) : (
                           <>
-                            <Ionicons name="paper-plane" size={14} color="#FFF" />
-                            <Text style={s.actionTriggerText}>Disparar Agora</Text>
+                            <Feather name="send" size={14} color={THEME.textDark} />
+                            <Text style={s.actionTriggerText}>Disparar agora</Text>
                           </>
                         )}
                       </Pressable>
@@ -451,7 +448,7 @@ export default function AdminCampanhas() {
                       onPress={() => handleDeleteCampaign(item.id)}
                       disabled={isProcessing}
                     >
-                      <Ionicons name="trash-outline" size={14} color={THEME.error} />
+                      <Feather name="trash-2" size={14} color={THEME.error} />
                       <Text style={s.actionDeleteText}>Excluir</Text>
                     </Pressable>
                   )}
@@ -540,7 +537,6 @@ const s = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: THEME.textDark,
-    marginTop: 2,
   },
   metricLabel: {
     fontSize: 11,
@@ -557,7 +553,7 @@ const s = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 40,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 6,
@@ -639,7 +635,7 @@ const s = StyleSheet.create({
   couponRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: THEME.bgWarm,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -648,12 +644,12 @@ const s = StyleSheet.create({
   },
   couponCodeText: {
     fontSize: 11,
-    color: '#92400E',
+    color: THEME.textMuted,
     marginLeft: 6,
   },
   couponCodeBold: {
     fontWeight: '800',
-    color: '#C1440E',
+    color: THEME.textDark,
   },
   metricsBadgeRow: {
     flexDirection: 'row',
@@ -682,18 +678,18 @@ const s = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: THEME.primary,
     paddingHorizontal: 12,
-    minHeight: 36,
+    minHeight: 40,
     borderRadius: 8,
   },
   actionTriggerText: {
-    color: '#FFF',
+    color: THEME.textDark,
     fontSize: 12,
     fontWeight: '700',
     marginLeft: 4,
   },
   actionCancelBtn: {
     paddingHorizontal: 12,
-    minHeight: 36,
+    minHeight: 40,
     justifyContent: 'center',
     borderRadius: 8,
     borderWidth: 1,
@@ -708,7 +704,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
-    minHeight: 36,
+    minHeight: 40,
   },
   actionDeleteText: {
     color: THEME.error,

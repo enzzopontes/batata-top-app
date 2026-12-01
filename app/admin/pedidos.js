@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { supabase } from '../../supabaseConfig';
@@ -32,9 +32,9 @@ const COLORS = {
   textSub: '#8F9298',
   border: '#E8EAED',
   borderLight: '#F0F2F5',
-  green: '#059669',
+  green: '#15803D',
   greenBg: '#ECFDF5',
-  red: '#DC2626',
+  red: '#B91C1C',
   redBg: '#FEF2F2',
   blue: '#2563EB',
   blueBg: '#EFF6FF',
@@ -44,24 +44,24 @@ const COLORS = {
 
 // ─── Configurações de Status ────────────────────────────────────────
 const STATUS_CONFIG = {
-  pending:          { label: 'Pendente',   color: '#C1440E', bg: '#FFF1EC', icon: 'time-outline', badgeText: '#C1440E' },
-  preparing:        { label: 'Preparo',    color: '#D97706', bg: '#FFFBEB', icon: 'flame-outline', badgeText: '#B45309' },
-  preparo:          { label: 'Preparo',    color: '#D97706', bg: '#FFFBEB', icon: 'flame-outline', badgeText: '#B45309' },
-  ready:            { label: 'Pronto',     color: '#7C3AED', bg: '#F5F3FF', icon: 'checkmark-circle-outline', badgeText: '#6D28D9' },
-  out_for_delivery: { label: 'Em Rota',    color: '#2563EB', bg: '#EFF6FF', icon: 'bicycle-outline', badgeText: '#1D4ED8' },
-  delivered:        { label: 'Entregue',   color: '#059669', bg: '#ECFDF5', icon: 'checkmark-done-outline', badgeText: '#047857' },
-  entregue:         { label: 'Entregue',   color: '#059669', bg: '#ECFDF5', icon: 'checkmark-done-outline', badgeText: '#047857' },
-  cancelled:        { label: 'Cancelado',  color: '#DC2626', bg: '#FEF2F2', icon: 'close-circle-outline', badgeText: '#B91C1C' },
+  pending:          { label: 'Pendente',   color: '#C1440E', bg: '#FFF1EC', icon: 'alert-circle', badgeText: '#C1440E' },
+  preparing:        { label: 'Preparo',    color: '#A16207', bg: '#FEF8EC', icon: 'clock', badgeText: '#A16207' },
+  preparo:          { label: 'Preparo',    color: '#A16207', bg: '#FEF8EC', icon: 'clock', badgeText: '#A16207' },
+  ready:            { label: 'Pronto',     color: '#15803D', bg: '#F0FDF4', icon: 'check-circle', badgeText: '#15803D' },
+  out_for_delivery: { label: 'Em rota',    color: '#1F1B16', bg: '#F7F4EF', icon: 'truck', badgeText: '#1F1B16' },
+  delivered:        { label: 'Entregue',   color: '#6B6157', bg: '#F5F2ED', icon: 'check', badgeText: '#6B6157' },
+  entregue:         { label: 'Entregue',   color: '#6B6157', bg: '#F5F2ED', icon: 'check', badgeText: '#6B6157' },
+  cancelled:        { label: 'Cancelado',  color: '#B91C1C', bg: '#FEF2F2', icon: 'x-circle', badgeText: '#B91C1C' },
 };
 
 const FILTERS = [
   { key: 'all',              label: 'Todos',     color: COLORS.primary },
   { key: 'pending',          label: 'Pendentes', color: COLORS.terracotta },
-  { key: 'preparing',        label: 'Preparo',   color: '#D97706' },
-  { key: 'ready',            label: 'Prontos',   color: '#7C3AED' },
-  { key: 'out_for_delivery', label: 'Em Rota',   color: '#2563EB' },
-  { key: 'delivered',        label: 'Entregues', color: '#059669' },
-  { key: 'cancelled',        label: 'Cancelados',color: '#DC2626' },
+  { key: 'preparing',        label: 'Preparo',   color: '#A16207' },
+  { key: 'ready',            label: 'Prontos',   color: '#15803D' },
+  { key: 'out_for_delivery', label: 'Em rota',   color: '#1F1B16' },
+  { key: 'delivered',        label: 'Entregues', color: '#6B6157' },
+  { key: 'cancelled',        label: 'Cancelados',color: '#B91C1C' },
 ];
 
 // ─── Formatador de Comanda Térmica ─────────────────────────────────
@@ -480,17 +480,19 @@ export default function AdminPedidos() {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               (router.canGoBack() ? router.back() : router.replace('/admin'));
             }}
-            style={s.backBtn}
+            style={({ pressed }) => [s.backBtn, pressed && s.iconBtnPressed]}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
           >
-            <Ionicons name="chevron-back" size={24} color={COLORS.textMain} />
+            <Feather name="arrow-left" size={22} color={COLORS.textMain} />
           </Pressable>
 
           <View style={s.headerBrandContainer}>
             <Text style={s.headerTitle} numberOfLines={1}>Pedidos</Text>
             <View style={s.onlineBadge}>
               <View style={s.onlineDot} />
-              <Text style={s.onlineText}>AO VIVO</Text>
+              <Text style={s.onlineText}>Ao vivo</Text>
             </View>
           </View>
 
@@ -500,10 +502,12 @@ export default function AdminPedidos() {
               setRefreshing(true);
               loadOrders();
             }}
-            style={s.refreshBtn}
+            style={({ pressed }) => [s.refreshBtn, pressed && s.iconBtnPressed]}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Recarregar pedidos"
           >
-            <Ionicons name="sync-outline" size={20} color={COLORS.primaryDark} />
+            <Feather name="refresh-cw" size={20} color={COLORS.textMain} />
           </Pressable>
         </View>
       </View>
@@ -513,10 +517,10 @@ export default function AdminPedidos() {
         <View style={s.permBanner}>
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={s.permIconBg}>
-              <Ionicons name="notifications-off" size={18} color="#DC2626" />
+              <Feather name="bell-off" size={20} color={COLORS.red} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={s.permBannerTitle}>Notificações Sonoras Desativadas</Text>
+              <Text style={s.permBannerTitle}>Notificações sonoras desativadas</Text>
               <Text style={s.permBannerSub}>Ative para ouvir o alarme de novo pedido</Text>
             </View>
           </View>
@@ -554,8 +558,8 @@ export default function AdminPedidos() {
           {togglingTracking ? (
             <ThreeDotsLoader color="#FFF" dotSize={7} />
           ) : (
-            <Ionicons
-              name={trackingState.isRunning ? 'stop' : 'navigate'}
+            <Feather
+              name={trackingState.isRunning ? 'square' : 'navigation'}
               size={14}
               color="#FFF"
             />
@@ -596,7 +600,7 @@ export default function AdminPedidos() {
               ]}>
                 <Text style={[
                   s.filterCount,
-                  active ? { color: '#FFF' } : { color: COLORS.textMain }
+                  { color: COLORS.textMain }
                 ]}>
                   {count}
                 </Text>
@@ -642,15 +646,15 @@ export default function AdminPedidos() {
               accessibilityRole="button"
               accessibilityLabel="Tentar recarregar pedidos"
             >
-              <Ionicons name="alert-circle-outline" size={18} color="#DC2626" />
+              <Feather name="alert-circle" size={18} color={COLORS.red} />
               <Text style={s.loadErrorText}>{loadError}</Text>
-              <Ionicons name="refresh-outline" size={16} color="#991B1B" />
+              <Feather name="refresh-cw" size={16} color="#991B1B" />
             </Pressable>
           )}
           {filtered.length === 0 ? (
             !(loadError && orders.length === 0) && (
               <View style={s.empty}>
-                <Ionicons name="receipt-outline" size={32} color="#A8A29E" />
+                <Feather name="clipboard" size={32} color={COLORS.textSub} />
                 <Text style={s.emptyTitle}>Nenhum pedido aqui</Text>
               </View>
             )
@@ -724,27 +728,19 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
           <View style={s.badgeRow}>
             {/* Badge de Status */}
             <View style={[s.statusBadge, { backgroundColor: c.bg }]}>
-              <Ionicons name={c.icon} size={11} color={c.badgeText} />
-              <Text style={[s.statusBadgeText, { color: c.badgeText }]}>{c.label.toUpperCase()}</Text>
+              <Feather name={c.icon} size={12} color={c.badgeText} />
+              <Text style={[s.statusBadgeText, { color: c.badgeText }]}>{c.label}</Text>
             </View>
 
             {/* Badge de Modalidade */}
-            <View style={[
-              s.typeBadge,
-              isDelivery
-                ? { backgroundColor: COLORS.terracottaLight, borderColor: COLORS.terracotta }
-                : { backgroundColor: '#F3F4F6', borderColor: '#D1D5DB' }
-            ]}>
-              <Ionicons
-                name={isDelivery ? "bicycle-outline" : "storefront-outline"}
-                size={11}
-                color={isDelivery ? COLORS.terracotta : COLORS.textMuted}
+            <View style={s.typeBadge}>
+              <Feather
+                name={isDelivery ? "truck" : "shopping-bag"}
+                size={12}
+                color={COLORS.textMuted}
               />
-              <Text style={[
-                s.typeBadgeText,
-                { color: isDelivery ? COLORS.terracotta : COLORS.textMuted }
-              ]}>
-                {isDelivery ? 'ENTREGA' : 'RETIRADA'}
+              <Text style={s.typeBadgeText}>
+                {isDelivery ? 'Entrega' : 'Retirada'}
               </Text>
             </View>
           </View>
@@ -762,15 +758,19 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
               onPress={onOpenReceipt}
               style={s.receiptQuickBtn}
               hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir comanda"
             >
-              <Ionicons name="print-outline" size={17} color={COLORS.primaryDark} />
+              <Feather name="printer" size={20} color={COLORS.textMain} />
             </Pressable>
             <Pressable
               onPress={onDelete}
               style={s.deleteBtn}
               hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Excluir pedido"
             >
-              <Ionicons name="trash-outline" size={16} color="#9CA3AF" />
+              <Feather name="trash-2" size={20} color={COLORS.red} />
             </Pressable>
           </View>
         </View>
@@ -793,9 +793,9 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
         {/* Endereço */}
         <View style={s.addressRow}>
           <View style={s.addressInfo}>
-            <Ionicons
-              name={isDelivery ? "location-outline" : "storefront-outline"}
-              size={13}
+            <Feather
+              name={isDelivery ? "map-pin" : "shopping-bag"}
+              size={14}
               color={COLORS.textSub}
             />
             <Text style={s.addressText} numberOfLines={2}>
@@ -814,7 +814,7 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
                 onOpenWaze(wazeUrl);
               }}
             >
-              <Ionicons name="navigate-outline" size={15} color="#FFF" />
+              <Feather name="navigation" size={14} color="#FFF" />
               <Text style={s.wazeCompactBtnText}>Waze</Text>
             </Pressable>
           )}
@@ -823,19 +823,19 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
         {/* Badges Adicionais */}
         <View style={s.metaRow}>
           <View style={s.metaPill}>
-            <Ionicons name="wallet-outline" size={11} color={COLORS.textMuted} />
+            <Feather name="credit-card" size={12} color={COLORS.textMuted} />
             <Text style={s.metaPillText}>{(order.paymentMethod || '').toUpperCase()}</Text>
           </View>
           {order.wantsCutlery && (
             <View style={[s.metaPill, { backgroundColor: '#FFF7ED', borderColor: '#FED7AA' }]}>
-              <Ionicons name="restaurant-outline" size={11} color={COLORS.terracotta} />
+              <Feather name="package" size={12} color={COLORS.terracotta} />
               <Text style={[s.metaPillText, { color: COLORS.terracotta, fontWeight: '700' }]}>Enviar Talheres</Text>
             </View>
           )}
           {order.couponCode && (
-            <View style={[s.metaPill, { backgroundColor: '#FAF5FF', borderColor: '#E9D5FF' }]}>
-              <Ionicons name="pricetag-outline" size={11} color="#7C3AED" />
-              <Text style={[s.metaPillText, { color: '#7C3AED' }]}>{order.couponCode}</Text>
+            <View style={s.metaPill}>
+              <Feather name="tag" size={12} color={COLORS.textMuted} />
+              <Text style={s.metaPillText}>{order.couponCode}</Text>
             </View>
           )}
         </View>
@@ -847,7 +847,7 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
           {order.status === 'pending' && (
             <ActionBtn
               label="Iniciar Preparo"
-              icon="flame-outline"
+              icon="play"
               color={COLORS.primary}
               loading={updatingId === order.id}
               onPress={() => onStatusChange(order.id, 'preparing')}
@@ -856,8 +856,8 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
           {(order.status === 'preparing' || order.status === 'preparo') && (
             <ActionBtn
               label="Marcar Pronto"
-              icon="checkmark-circle-outline"
-              color="#7C3AED"
+              icon="check-circle"
+              color={COLORS.primary}
               loading={updatingId === order.id}
               onPress={() => onStatusChange(order.id, 'ready')}
             />
@@ -865,8 +865,8 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
           {order.status === 'ready' && (
             <ActionBtn
               label="Saiu p/ Entrega"
-              icon="bicycle-outline"
-              color="#2563EB"
+              icon="truck"
+              color={COLORS.primary}
               loading={updatingId === order.id}
               onPress={() => onStatusChange(order.id, 'out_for_delivery')}
             />
@@ -874,16 +874,16 @@ function OrderCard({ order, cfg, updatingId, onStatusChange, onPress, onOpenRece
           {order.status === 'out_for_delivery' && (
             <ActionBtn
               label="Confirmar Entrega"
-              icon="checkmark-done-outline"
-              color="#059669"
+              icon="check"
+              color={COLORS.primary}
               loading={updatingId === order.id}
               onPress={() => onStatusChange(order.id, 'delivered')}
             />
           )}
           <ActionBtn
             label="Cancelar"
-            icon="close-circle-outline"
-            color="#DC2626"
+            icon="x-circle"
+            color={COLORS.red}
             outline
             loading={updatingId === order.id}
             onPress={() => onStatusChange(order.id, 'cancelled')}
@@ -911,10 +911,10 @@ function ActionBtn({ label, icon, color, outline, loading, onPress }) {
       disabled={loading}
     >
       {loading ? (
-        <ThreeDotsLoader color={outline ? color : '#FFF'} dotSize={7} />
+        <ThreeDotsLoader color={outline ? color : COLORS.textMain} dotSize={7} />
       ) : (
         <>
-          <Ionicons name={icon} size={14} color={outline ? color : '#FFF'} />
+          <Feather name={icon} size={16} color={outline ? color : COLORS.textMain} />
           <Text style={[s.actionBtnText, outline && { color }]}>{label}</Text>
         </>
       )}
@@ -992,12 +992,12 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
     >
       <View style={s.modalContainer}>
         {/* Header do Modal */}
-        <View style={[s.modalHeader, { backgroundColor: c.color }]}>
+        <View style={s.modalHeader}>
             <View style={{ flex: 1, marginRight: 12 }}>
               <Text style={s.modalTitle}>Pedido #{order.orderNumber}</Text>
               <View style={s.modalStatusRow}>
-                <Ionicons name={c.icon} size={13} color="#FFF" />
-                <Text style={s.modalStatus}>{c.label.toUpperCase()} · {isDelivery ? 'ENTREGA' : 'RETIRADA'}</Text>
+                <Feather name={c.icon} size={14} color={c.badgeText} />
+                <Text style={[s.modalStatus, { color: c.badgeText }]}>{c.label} · {isDelivery ? 'Entrega' : 'Retirada'}</Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -1007,8 +1007,10 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                   onOpenReceipt();
                 }}
                 style={s.modalPrintTopBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir comanda"
               >
-                <Ionicons name="print-outline" size={18} color="#FFF" />
+                <Feather name="printer" size={20} color={COLORS.textMain} />
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -1016,8 +1018,10 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                   onClose();
                 }}
                 style={s.modalCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar"
               >
-                <Ionicons name="close" size={20} color="#FFF" />
+                <Feather name="x" size={20} color={COLORS.textMain} />
               </Pressable>
             </View>
           </View>
@@ -1026,7 +1030,7 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
             {/* Ações Rápidas no Modal */}
             <View style={s.modalQuickActions}>
               <Pressable style={s.whatsappBtn} onPress={handleWhatsApp}>
-                <Ionicons name="logo-whatsapp" size={18} color="#FFF" />
+                <Feather name="message-circle" size={16} color={COLORS.textMain} />
                 <Text style={s.whatsappBtnText}>WhatsApp</Text>
               </Pressable>
 
@@ -1037,18 +1041,18 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                   onOpenReceipt();
                 }}
               >
-                <Ionicons name="receipt-outline" size={18} color={COLORS.primaryDark} />
+                <Feather name="printer" size={16} color={COLORS.textMain} />
                 <Text style={s.receiptBtnLargeText}>Comanda</Text>
               </Pressable>
             </View>
 
             {/* Dados do Cliente */}
-            <SectionLabel icon="person-outline" label="Dados do Cliente" />
-            <InfoRow icon="person-outline" label="Nome" value={order.customerName} />
-            <InfoRow icon="call-outline" label="Telefone" value={order.customerPhone} />
+            <SectionLabel icon="user" label="Dados do cliente" />
+            <InfoRow icon="user" label="Nome" value={order.customerName} />
+            <InfoRow icon="phone" label="Telefone" value={order.customerPhone} />
             <InfoRow
-              icon="location-outline"
-              label="Endereço de Entrega"
+              icon="map-pin"
+              label="Endereço de entrega"
               value={
                 isDelivery
                   ? `${order.address || ''}${order.neighborhood ? '\nBairro: ' + order.neighborhood : ''}${order.complement ? '\nComplemento: ' + order.complement : ''}`
@@ -1064,24 +1068,24 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                   accessibilityRole="link"
                   accessibilityLabel={`Abrir endereço do pedido #${order.orderNumber} no Waze`}
                 >
-                  <Ionicons name="navigate-outline" size={18} color="#FFF" />
+                  <Feather name="navigation" size={16} color="#FFF" />
                   <Text style={s.modalWazeBtnText}>Abrir no Waze</Text>
                 </Pressable>
               </View>
             )}
-            <InfoRow icon="card-outline" label="Forma de Pagamento" value={(order.paymentMethod || '').toUpperCase()} />
+            <InfoRow icon="credit-card" label="Forma de pagamento" value={(order.paymentMethod || '').toUpperCase()} />
 
             {/* Preferências */}
-            <SectionLabel icon="options-outline" label="Preferências de Entrega" />
+            <SectionLabel icon="sliders" label="Preferências de entrega" />
             <InfoRow
-              icon="restaurant-outline"
-              label="Enviar Talheres Descartáveis?"
+              icon="package"
+              label="Enviar talheres descartáveis?"
               value={order.wantsCutlery ? 'Sim, enviar talheres' : 'Não precisa de talheres'}
               highlight={order.wantsCutlery}
             />
 
             {/* Itens do Pedido */}
-            <SectionLabel icon="basket-outline" label="Itens do Pedido" />
+            <SectionLabel icon="shopping-bag" label="Itens do pedido" />
             <View style={s.itemsCardContainer}>
               {order.items.map((item, i) => (
                 <View key={i} style={[s.itemRow, i < order.items.length - 1 && s.itemRowBorder]}>
@@ -1104,7 +1108,7 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
             {/* Observações do Pedido */}
             {!!order.notes && (
               <>
-                <SectionLabel icon="document-text-outline" label="Observações Gerais do Cliente" />
+                <SectionLabel icon="file-text" label="Observações gerais do cliente" />
                 <View style={s.notesBox}>
                   <Text style={s.notesText}>{order.notes}</Text>
                 </View>
@@ -1112,7 +1116,7 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
             )}
 
             {/* Valores */}
-            <SectionLabel icon="cash-outline" label="Resumo Financeiro" />
+            <SectionLabel icon="dollar-sign" label="Resumo financeiro" />
             <View style={s.totalsBox}>
               <View style={s.totalDetailLine}>
                 <Text style={s.totalDetailLabel}>Subtotal</Text>
@@ -1141,10 +1145,10 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                     disabled={updatingId === order.id}
                   >
                     {updatingId === order.id ? (
-                      <ThreeDotsLoader color="#FFF" dotSize={7} />
+                      <ThreeDotsLoader color={COLORS.textMain} dotSize={7} />
                     ) : (
                       <>
-                        <Ionicons name="flame-outline" size={18} color="#FFF" />
+                        <Feather name="play" size={18} color={COLORS.textMain} />
                         <Text style={s.modalActionText}>Iniciar Preparo</Text>
                       </>
                     )}
@@ -1152,15 +1156,15 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                 )}
                 {(order.status === 'preparing' || order.status === 'preparo') && (
                   <Pressable
-                    style={[s.modalActionBtn, { backgroundColor: '#7C3AED' }]}
+                    style={[s.modalActionBtn, { backgroundColor: COLORS.primary }]}
                     onPress={() => onStatusChange(order.id, 'ready')}
                     disabled={updatingId === order.id}
                   >
                     {updatingId === order.id ? (
-                      <ThreeDotsLoader color="#FFF" dotSize={7} />
+                      <ThreeDotsLoader color={COLORS.textMain} dotSize={7} />
                     ) : (
                       <>
-                        <Ionicons name="checkmark-circle-outline" size={18} color="#FFF" />
+                        <Feather name="check-circle" size={18} color={COLORS.textMain} />
                         <Text style={s.modalActionText}>Marcar como Pronto</Text>
                       </>
                     )}
@@ -1168,15 +1172,15 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                 )}
                 {order.status === 'ready' && (
                   <Pressable
-                    style={[s.modalActionBtn, { backgroundColor: '#2563EB' }]}
+                    style={[s.modalActionBtn, { backgroundColor: COLORS.primary }]}
                     onPress={() => onStatusChange(order.id, 'out_for_delivery')}
                     disabled={updatingId === order.id}
                   >
                     {updatingId === order.id ? (
-                      <ThreeDotsLoader color="#FFF" dotSize={7} />
+                      <ThreeDotsLoader color={COLORS.textMain} dotSize={7} />
                     ) : (
                       <>
-                        <Ionicons name="bicycle-outline" size={18} color="#FFF" />
+                        <Feather name="truck" size={18} color={COLORS.textMain} />
                         <Text style={s.modalActionText}>Despachar / Saiu para Entrega</Text>
                       </>
                     )}
@@ -1184,33 +1188,33 @@ function OrderModal({ visible, order, cfg, updatingId, onClose, onStatusChange, 
                 )}
                 {(order.status === 'ready' || order.status === 'out_for_delivery') && (
                   <Pressable
-                    style={[s.modalActionBtn, { backgroundColor: '#059669' }]}
+                    style={[s.modalActionBtn, { backgroundColor: COLORS.primary }]}
                     onPress={() => onStatusChange(order.id, 'delivered')}
                     disabled={updatingId === order.id}
                   >
                     {updatingId === order.id ? (
-                      <ThreeDotsLoader color="#FFF" dotSize={7} />
+                      <ThreeDotsLoader color={COLORS.textMain} dotSize={7} />
                     ) : (
                       <>
-                        <Ionicons name="checkmark-done-outline" size={18} color="#FFF" />
+                        <Feather name="check" size={18} color={COLORS.textMain} />
                         <Text style={s.modalActionText}>Confirmar Entrega Concluída</Text>
                       </>
                     )}
                   </Pressable>
                 )}
                 <Pressable
-                  style={[s.modalActionBtn, { backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#DC2626' }]}
+                  style={[s.modalActionBtn, { backgroundColor: '#FFF', borderWidth: 1.5, borderColor: COLORS.red }]}
                   onPress={() => onStatusChange(order.id, 'cancelled')}
                   disabled={updatingId === order.id}
                 >
-                  <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
-                  <Text style={[s.modalActionText, { color: '#DC2626' }]}>Cancelar Pedido</Text>
+                  <Feather name="x-circle" size={18} color={COLORS.red} />
+                  <Text style={[s.modalActionText, { color: COLORS.red }]}>Cancelar Pedido</Text>
                 </Pressable>
               </View>
             )}
 
             <Pressable style={s.deleteOrderBtn} onPress={onDelete}>
-              <Ionicons name="trash-outline" size={16} color="#DC2626" />
+              <Feather name="trash-2" size={16} color={COLORS.red} />
               <Text style={s.deleteOrderText}>Excluir Pedido Permanentemente</Text>
             </Pressable>
           </ScrollView>
@@ -1238,7 +1242,7 @@ function ThermalReceiptModal({ visible, order, onClose, onShare }) {
           <View style={s.receiptHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={s.receiptIconCircle}>
-                <Ionicons name="receipt" size={18} color={COLORS.primaryDark} />
+                <Feather name="printer" size={20} color={COLORS.textMain} />
               </View>
               <View>
                 <Text style={s.receiptDialogTitle}>Comanda Térmica</Text>
@@ -1251,8 +1255,10 @@ function ThermalReceiptModal({ visible, order, onClose, onShare }) {
                 onClose();
               }}
               style={s.receiptCloseIcon}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar"
             >
-              <Ionicons name="close" size={20} color={COLORS.textMuted} />
+              <Feather name="x" size={20} color={COLORS.textMain} />
             </Pressable>
           </View>
 
@@ -1273,7 +1279,7 @@ function ThermalReceiptModal({ visible, order, onClose, onShare }) {
                 showThemedAlert('Comanda Copiada', 'Texto formatado copiado para a área de transferência.');
               }}
             >
-              <Ionicons name="copy-outline" size={16} color={COLORS.textMain} />
+              <Feather name="copy" size={16} color={COLORS.textMain} />
               <Text style={s.receiptCopyBtnText}>Copiar</Text>
             </Pressable>
 
@@ -1281,7 +1287,7 @@ function ThermalReceiptModal({ visible, order, onClose, onShare }) {
               style={s.receiptShareBtn}
               onPress={onShare}
             >
-              <Ionicons name="share-social-outline" size={16} color="#FFF" />
+              <Feather name="share-2" size={16} color={COLORS.textMain} />
               <Text style={s.receiptShareBtnText}>Imprimir / Compartilhar</Text>
             </Pressable>
           </View>
@@ -1296,7 +1302,7 @@ function ThermalReceiptModal({ visible, order, onClose, onShare }) {
 function SectionLabel({ icon, label }) {
   return (
     <View style={s.sectionLabel}>
-      <Ionicons name={icon} size={14} color={COLORS.primaryDark} />
+      <Feather name={icon} size={14} color={COLORS.textMuted} />
       <Text style={s.sectionLabelText}>{label}</Text>
     </View>
   );
@@ -1305,8 +1311,8 @@ function SectionLabel({ icon, label }) {
 function InfoRow({ icon, label, value, highlight }) {
   return (
     <View style={s.infoRow}>
-      <View style={[s.infoIcon, highlight && { backgroundColor: '#FFF7ED' }]}>
-        <Ionicons name={icon} size={16} color={highlight ? COLORS.terracotta : COLORS.textMuted} />
+      <View style={s.infoIcon}>
+        <Feather name={icon} size={20} color={highlight ? COLORS.terracotta : COLORS.textMuted} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.infoLabel}>{label}</Text>
@@ -1336,7 +1342,6 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1375,12 +1380,12 @@ const s = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#15803D',
   },
   onlineText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#059669',
+    color: '#15803D',
   },
   headerSubtitle: {
     fontSize: 12,
@@ -1391,10 +1396,10 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconBtnPressed: { backgroundColor: '#F7F4EF' },
 
   // Filtros
   filterBar: {
@@ -1521,8 +1526,10 @@ const s = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: '#FFF',
   },
-  typeBadgeText: { fontSize: 11, fontWeight: '800' },
+  typeBadgeText: { fontSize: 11, fontWeight: '800', color: COLORS.textMuted },
 
   orderNum: { fontSize: 15, fontWeight: '800', color: COLORS.textMain },
   orderTime: { fontSize: 12, color: COLORS.textMuted, fontWeight: '600', marginTop: 2 },
@@ -1559,7 +1566,7 @@ const s = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: '#0369A1',
+    backgroundColor: COLORS.textMain,
   },
   wazeCompactBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
   wazeBtnDisabled: { opacity: 0.6 },
@@ -1593,7 +1600,7 @@ const s = StyleSheet.create({
     height: 40,
     borderRadius: 10,
   },
-  actionBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  actionBtnText: { color: COLORS.textMain, fontSize: 13, fontWeight: '800' },
 
   // Modal de Detalhes
   sheet: {
@@ -1609,16 +1616,19 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    backgroundColor: '#FFF',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
+  modalTitle: { fontSize: 18, fontWeight: '900', color: COLORS.textMain },
   modalStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  modalStatus: { color: '#FFF', fontSize: 11, fontWeight: '800', opacity: 0.95 },
+  modalStatus: { color: COLORS.textMain, fontSize: 12, fontWeight: '800' },
   modalPrintTopBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: COLORS.borderLight,
     borderRadius: 10,
   },
   modalCloseBtn: {
@@ -1626,7 +1636,7 @@ const s = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: COLORS.borderLight,
     borderRadius: 10,
   },
 
@@ -1644,25 +1654,27 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#25D366',
+    backgroundColor: '#FFF',
+    borderWidth: 1,
+    borderColor: COLORS.border,
     borderRadius: 10,
     height: 40,
   },
-  whatsappBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  whatsappBtnText: { color: COLORS.textMain, fontSize: 13, fontWeight: '800' },
   receiptBtnLarge: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: '#FFF',
     borderWidth: 1,
-    borderColor: COLORS.primary,
+    borderColor: COLORS.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 40,
   },
-  receiptBtnLargeText: { color: COLORS.primaryDark, fontSize: 13, fontWeight: '800' },
+  receiptBtnLargeText: { color: COLORS.textMain, fontSize: 13, fontWeight: '800' },
 
   sectionLabel: {
     flexDirection: 'row',
@@ -1676,8 +1688,6 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     color: COLORS.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
 
   infoRow: {
@@ -1691,14 +1701,12 @@ const s = StyleSheet.create({
     borderBottomColor: '#F5F6F8',
   },
   infoIcon: {
-    width: 32,
-    height: 32,
-    backgroundColor: '#F8F9FA',
-    borderRadius: 10,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoLabel: { fontSize: 11, fontWeight: '700', color: COLORS.textSub, textTransform: 'uppercase' },
+  infoLabel: { fontSize: 12, fontWeight: '700', color: COLORS.textMuted },
   infoValue: { fontSize: 14, fontWeight: '700', color: COLORS.textMain, marginTop: 2 },
   modalWazeContainer: {
     backgroundColor: '#FFF',
@@ -1710,7 +1718,7 @@ const s = StyleSheet.create({
   modalWazeBtn: {
     minHeight: 40,
     borderRadius: 10,
-    backgroundColor: '#0369A1',
+    backgroundColor: COLORS.textMain,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1775,7 +1783,7 @@ const s = StyleSheet.create({
   modalTotalDivider: { height: 1, backgroundColor: COLORS.borderLight, marginVertical: 8 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalLabel: { fontSize: 15, fontWeight: '900', color: COLORS.textMain },
-  totalValue: { fontSize: 20, fontWeight: '900', color: COLORS.primary },
+  totalValue: { fontSize: 20, fontWeight: '900', color: COLORS.textMain },
 
   modalActions: { marginHorizontal: 12, marginTop: 14, gap: 8 },
   modalActionBtn: {
@@ -1787,7 +1795,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 16,
   },
-  modalActionText: { fontSize: 14, fontWeight: '800', color: '#FFF' },
+  modalActionText: { fontSize: 14, fontWeight: '800', color: COLORS.textMain },
 
   deleteOrderBtn: {
     flexDirection: 'row',
@@ -1802,7 +1810,7 @@ const s = StyleSheet.create({
     borderColor: '#FEE2E2',
     backgroundColor: '#FFF',
   },
-  deleteOrderText: { fontSize: 13, fontWeight: '700', color: '#DC2626' },
+  deleteOrderText: { fontSize: 13, fontWeight: '700', color: COLORS.red },
 
   // Painel Mara Tracking
   trackingCard: {
@@ -1820,7 +1828,7 @@ const s = StyleSheet.create({
   },
   trackingLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 8 },
   trackingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#CBD5E1' },
-  trackingDotActive: { backgroundColor: '#10B981' },
+  trackingDotActive: { backgroundColor: '#15803D' },
   trackingTitle: { fontSize: 13, fontWeight: '800', color: COLORS.textMain },
   gpsLiveTag: {
     backgroundColor: '#ECFDF5',
@@ -1828,7 +1836,7 @@ const s = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 6,
   },
-  gpsLiveText: { fontSize: 11, fontWeight: '900', color: '#059669' },
+  gpsLiveText: { fontSize: 11, fontWeight: '900', color: '#15803D' },
   trackingSub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
   trackingBtn: {
     flexDirection: 'row',
@@ -1858,19 +1866,17 @@ const s = StyleSheet.create({
     gap: 10,
   },
   permIconBg: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: '#FEE2E2',
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
   permBannerTitle: { fontSize: 12, fontWeight: '800', color: '#991B1B' },
   permBannerSub: { fontSize: 11, color: '#B91C1C', marginTop: 1 },
   permBannerBtn: {
-    backgroundColor: '#DC2626',
+    backgroundColor: COLORS.red,
     paddingHorizontal: 12,
-    height: 36,
+    height: 40,
     justifyContent: 'center',
     borderRadius: 8,
   },
@@ -1902,10 +1908,8 @@ const s = StyleSheet.create({
     borderBottomColor: COLORS.borderLight,
   },
   receiptIconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: COLORS.primaryLight,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1964,7 +1968,7 @@ const s = StyleSheet.create({
     gap: 6,
     height: 44,
     borderRadius: 12,
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.primary,
   },
-  receiptShareBtnText: { fontSize: 13, fontWeight: '800', color: '#FFF' },
+  receiptShareBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.textMain },
 });

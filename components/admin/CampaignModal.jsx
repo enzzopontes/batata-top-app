@@ -12,7 +12,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets, SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Haptics from 'expo-haptics';
@@ -31,7 +31,23 @@ const THEME = {
   textDark: '#1F1B16',
   textMuted: '#78716C',
   border: '#E7E5E4',
+  primaryText: '#A16207',
 };
+
+// Templates guardam nomes Ionicons; o admin usa só Feather (outline, traço único).
+const TEMPLATE_ICON_MAP = {
+  heart: 'heart',
+  beer: 'coffee',
+  happy: 'smile',
+  flash: 'zap',
+  flame: 'trending-up',
+  gift: 'gift',
+};
+const toFeatherIcon = (name) => TEMPLATE_ICON_MAP[name] || 'send';
+
+// Badge vem em caixa alta dos templates; na lista aparece em sentence case.
+const toSentenceCase = (label = '') =>
+  label.toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
 export default function CampaignModal({
   visible,
@@ -215,7 +231,7 @@ export default function CampaignModal({
         {/* Header do Modal */}
         <View style={s.header}>
           <Pressable onPress={onClose} style={s.closeBtn}>
-            <Ionicons name="close" size={24} color={THEME.textDark} />
+            <Feather name="x" size={20} color={THEME.textDark} />
           </Pressable>
           <Text style={s.headerTitle}>Nova Campanha Push</Text>
           <Pressable
@@ -239,10 +255,10 @@ export default function CampaignModal({
             style={[s.tabItem, activeTab === 'editor' && s.tabItemActive]}
             onPress={() => setActiveTab('editor')}
           >
-            <Ionicons
-              name="create-outline"
-              size={18}
-              color={activeTab === 'editor' ? THEME.terracotta : THEME.textMuted}
+            <Feather
+              name="edit-2"
+              size={16}
+              color={activeTab === 'editor' ? THEME.primaryText : THEME.textMuted}
             />
             <Text
               style={[s.tabText, activeTab === 'editor' && s.tabTextActive]}
@@ -255,10 +271,10 @@ export default function CampaignModal({
             style={[s.tabItem, activeTab === 'preview' && s.tabItemActive]}
             onPress={() => setActiveTab('preview')}
           >
-            <Ionicons
-              name="phone-portrait-outline"
-              size={18}
-              color={activeTab === 'preview' ? THEME.terracotta : THEME.textMuted}
+            <Feather
+              name="smartphone"
+              size={16}
+              color={activeTab === 'preview' ? THEME.primaryText : THEME.textMuted}
             />
             <Text
               style={[s.tabText, activeTab === 'preview' && s.tabTextActive]}
@@ -291,7 +307,6 @@ export default function CampaignModal({
             {/* Seletor Rápido de Templates Comemorativos */}
             <View style={s.section}>
               <View style={s.sectionHeader}>
-                <Ionicons name="sparkles" size={18} color={THEME.primary} />
                 <Text style={s.sectionTitle}>Templates Rápidos (Feriados & Gatilhos)</Text>
               </View>
               <ScrollView
@@ -305,11 +320,11 @@ export default function CampaignModal({
                     style={s.templateCard}
                     onPress={() => applyTemplate(tpl)}
                   >
-                    <View style={[s.templateIconWrap, { backgroundColor: `${tpl.iconColor}15` }]}>
-                      <Ionicons name={tpl.icon} size={20} color={tpl.iconColor} />
+                    <View style={s.templateIconWrap}>
+                      <Feather name={toFeatherIcon(tpl.icon)} size={22} color={THEME.textDark} />
                     </View>
                     <Text style={s.templateName}>{tpl.name}</Text>
-                    <Text style={s.templateBadge}>{tpl.badge}</Text>
+                    <Text style={s.templateBadge}>{toSentenceCase(tpl.badge)}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -468,7 +483,7 @@ export default function CampaignModal({
                       style={s.dateTimeBtn}
                       onPress={() => setShowDatePicker(true)}
                     >
-                      <Ionicons name="calendar-outline" size={18} color={THEME.textDark} />
+                      <Feather name="calendar" size={16} color={THEME.textDark} />
                       <Text style={s.dateTimeBtnText}>
                         {scheduledDate.toLocaleDateString('pt-BR')}
                       </Text>
@@ -478,7 +493,7 @@ export default function CampaignModal({
                       style={s.dateTimeBtn}
                       onPress={() => setShowTimePicker(true)}
                     >
-                      <Ionicons name="time-outline" size={18} color={THEME.textDark} />
+                      <Feather name="clock" size={16} color={THEME.textDark} />
                       <Text style={s.dateTimeBtnText}>
                         {scheduledDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </Text>
@@ -590,7 +605,7 @@ const s = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabItemActive: {
-    borderBottomColor: THEME.terracotta,
+    borderBottomColor: THEME.primary,
   },
   tabText: {
     fontSize: 14,
@@ -599,7 +614,8 @@ const s = StyleSheet.create({
     marginLeft: 6,
   },
   tabTextActive: {
-    color: THEME.terracotta,
+    color: THEME.primaryText,
+    fontWeight: '700',
   },
   scrollContent: {
     padding: 12,
@@ -635,7 +651,6 @@ const s = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: THEME.textDark,
-    marginLeft: 6,
   },
   templatesTrack: {
     paddingRight: 16,
@@ -651,9 +666,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   templateIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 6,
@@ -667,9 +681,9 @@ const s = StyleSheet.create({
   },
   templateBadge: {
     fontSize: 11,
-    fontWeight: '800',
-    color: THEME.terracotta,
-    textTransform: 'uppercase',
+    fontWeight: '600',
+    color: THEME.textMuted,
+    textAlign: 'center',
   },
   cardSection: {
     backgroundColor: THEME.cardBg,

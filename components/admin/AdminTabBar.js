@@ -1,28 +1,32 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Keyboard, Platform, AppState } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../../constants/theme';
 import { supabase } from '../../supabaseConfig';
 import SwipeableBottomSheetModal from '../SwipeableBottomSheetModal';
 
+// Sistema de ícones do admin: Feather (traço único 2px), tamanho fixo, cor neutra.
+// Cor só para significado: âmbar escuro = ativo, terracota = pendente.
+const ICON_SIZE = 22;
+
 // Abas fixas do painel admin (acesso em 1 toque de qualquer tela)
 const TABS = [
-  { key: 'home', label: 'Início', href: '/admin', icon: 'grid', iconOff: 'grid-outline' },
-  { key: 'pedidos', label: 'Pedidos', href: '/admin/pedidos', icon: 'receipt', iconOff: 'receipt-outline' },
-  { key: 'produtos', label: 'Cardápio', href: '/admin/produtos', icon: 'fast-food', iconOff: 'fast-food-outline' },
-  { key: 'caixa', label: 'Caixa', href: '/admin/caixa', icon: 'cash', iconOff: 'cash-outline' },
+  { key: 'home', label: 'Início', href: '/admin', icon: 'home' },
+  { key: 'pedidos', label: 'Pedidos', href: '/admin/pedidos', icon: 'clipboard' },
+  { key: 'produtos', label: 'Cardápio', href: '/admin/produtos', icon: 'book-open' },
+  { key: 'caixa', label: 'Caixa', href: '/admin/caixa', icon: 'dollar-sign' },
 ];
 
-// Demais páginas, abertas pelo botão "Mais"
+// Demais páginas, abertas pelo botão "Mais" (ícones Feather, sem cor própria)
 export const ADMIN_MORE_PAGES = [
-  { label: 'Cupons', desc: 'Códigos e descontos', href: '/admin/cupons', icon: 'pricetag', color: '#9333EA', bg: '#F3E8FF' },
-  { label: 'Campanhas', desc: 'Push em massa', href: '/admin/campanhas', icon: 'megaphone', color: '#D97706', bg: '#FEF3C7' },
-  { label: 'Fotos', desc: 'Banners e pratos', href: '/admin/imagens', icon: 'images', color: '#2563EB', bg: '#EFF6FF' },
-  { label: 'Promoções', desc: 'Prato da semana', href: '/admin/promocoes', icon: 'flame', color: COLORS.secondary, bg: '#FFEDD5' },
-  { label: 'Avaliações', desc: 'Notas e comentários', href: '/admin/feedbacks', icon: 'star', color: '#CA8A04', bg: '#FEF9C3' },
-  { label: 'Equipe', desc: 'Acessos de admin', href: '/admin/administradores', icon: 'shield-checkmark', color: '#4F46E5', bg: '#EEF2FF' },
+  { label: 'Cupons', desc: 'Códigos e descontos', href: '/admin/cupons', icon: 'tag' },
+  { label: 'Campanhas', desc: 'Push em massa', href: '/admin/campanhas', icon: 'send' },
+  { label: 'Fotos', desc: 'Banners e pratos', href: '/admin/imagens', icon: 'image' },
+  { label: 'Promoções', desc: 'Prato da semana', href: '/admin/promocoes', icon: 'percent' },
+  { label: 'Avaliações', desc: 'Notas e comentários', href: '/admin/feedbacks', icon: 'star' },
+  { label: 'Equipe', desc: 'Acessos de admin', href: '/admin/administradores', icon: 'users' },
 ];
 
 function isActive(pathname, href) {
@@ -122,11 +126,12 @@ export default function AdminTabBar() {
               accessibilityState={{ selected: active }}
               accessibilityLabel={tab.label}
             >
-              <View style={[s.iconPill, active && s.iconPillActive]}>
-                <Ionicons
-                  name={active ? tab.icon : tab.iconOff}
-                  size={21}
-                  color={active ? COLORS.text : COLORS.textSecondary}
+              <View style={[s.indicator, active && s.indicatorActive]} />
+              <View style={s.iconWrap}>
+                <Feather
+                  name={tab.icon}
+                  size={ICON_SIZE}
+                  color={active ? COLORS.primaryText : COLORS.textSecondary}
                 />
                 {tab.key === 'pedidos' && pending > 0 && (
                   <View style={s.badge}>
@@ -146,11 +151,12 @@ export default function AdminTabBar() {
           accessibilityState={{ selected: moreActive }}
           accessibilityLabel="Mais páginas"
         >
-          <View style={[s.iconPill, moreActive && s.iconPillActive]}>
-            <Ionicons
-              name={moreActive ? 'apps' : 'apps-outline'}
-              size={21}
-              color={moreActive ? COLORS.text : COLORS.textSecondary}
+          <View style={[s.indicator, moreActive && s.indicatorActive]} />
+          <View style={s.iconWrap}>
+            <Feather
+              name="menu"
+              size={ICON_SIZE}
+              color={moreActive ? COLORS.primaryText : COLORS.textSecondary}
             />
           </View>
           <Text style={[s.label, moreActive && s.labelActive]}>Mais</Text>
@@ -165,23 +171,36 @@ export default function AdminTabBar() {
       >
         <View style={s.sheetBody}>
           <Text style={s.sheetTitle}>Mais páginas</Text>
-          <View style={s.grid}>
-            {ADMIN_MORE_PAGES.map((p) => {
+          <View style={s.list}>
+            {ADMIN_MORE_PAGES.map((p, i) => {
               const active = isActive(pathname, p.href);
               return (
                 <Pressable
                   key={p.href}
-                  style={[s.gridItem, active && s.gridItemActive]}
+                  style={({ pressed }) => [
+                    s.row,
+                    i > 0 && s.rowDivider,
+                    active && s.rowActive,
+                    pressed && s.rowPressed,
+                  ]}
                   onPress={() => {
                     setMoreOpen(false);
                     navigate(p.href);
                   }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`${p.label}: ${p.desc}`}
                 >
-                  <View style={[s.gridIcon, { backgroundColor: p.bg }]}>
-                    <Ionicons name={p.icon} size={22} color={p.color} />
+                  <Feather
+                    name={p.icon}
+                    size={20}
+                    color={active ? COLORS.primaryText : COLORS.text}
+                  />
+                  <View style={s.rowText}>
+                    <Text style={[s.rowLabel, active && s.rowLabelActive]} numberOfLines={1}>{p.label}</Text>
+                    <Text style={s.rowDesc} numberOfLines={1}>{p.desc}</Text>
                   </View>
-                  <Text style={s.gridLabel} numberOfLines={1}>{p.label}</Text>
-                  <Text style={s.gridDesc} numberOfLines={1}>{p.desc}</Text>
+                  <Feather name="chevron-right" size={18} color={COLORS.textMuted} />
                 </Pressable>
               );
             })}
@@ -198,25 +217,31 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
-    paddingTop: 6,
     paddingHorizontal: 4,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 2,
-    minHeight: 52,
+    justifyContent: 'flex-start',
+    minHeight: 56,
   },
-  iconPill: {
-    width: 56,
-    height: 30,
-    borderRadius: 15,
+  // Traço âmbar no topo da aba ativa (sem pílula colorida)
+  indicator: {
+    width: 28,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    backgroundColor: 'transparent',
+    marginBottom: 6,
+  },
+  indicatorActive: {
+    backgroundColor: COLORS.primary,
+  },
+  iconWrap: {
+    width: 40,
+    height: 26,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  iconPillActive: {
-    backgroundColor: '#FCE8C3',
   },
   label: {
     fontSize: 11,
@@ -225,13 +250,13 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   labelActive: {
-    color: COLORS.text,
-    fontWeight: '800',
+    color: COLORS.primaryText,
+    fontWeight: '700',
   },
   badge: {
     position: 'absolute',
-    top: -3,
-    right: 6,
+    top: -5,
+    right: -2,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
@@ -243,7 +268,7 @@ const s = StyleSheet.create({
     borderColor: COLORS.white,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     color: COLORS.white,
   },
@@ -260,47 +285,52 @@ const s = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.text,
-    marginBottom: 14,
+    marginBottom: 8,
     paddingLeft: 4,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  gridItem: {
-    width: '30%',
-    flexGrow: 1,
-    backgroundColor: COLORS.backgroundLight,
+  // Lista sóbria: ícone neutro + rótulo + descrição + chevron
+  list: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 8,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 14,
+    minHeight: 56,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: COLORS.white,
   },
-  gridItemActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: '#FEF8EC',
+  rowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
   },
-  gridIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
+  rowActive: {
+    backgroundColor: COLORS.warningBg,
   },
-  gridLabel: {
-    fontSize: 13,
-    fontWeight: '800',
+  rowPressed: {
+    backgroundColor: COLORS.backgroundElevated,
+  },
+  rowText: {
+    flex: 1,
+  },
+  rowLabel: {
+    fontSize: 15,
+    fontWeight: '600',
     color: COLORS.text,
   },
-  gridDesc: {
-    fontSize: 10.5,
+  rowLabelActive: {
+    color: COLORS.primaryText,
+    fontWeight: '700',
+  },
+  rowDesc: {
+    fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
 });

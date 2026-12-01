@@ -1,11 +1,32 @@
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import SwipeableBottomSheetModal from '../SwipeableBottomSheetModal';
 import { ThemedAlertHost } from '../ThemedAlert';
 import { COLORS, RADIUS, SPACING, SHADOWS } from '../../constants/theme';
 import { COUPON_TEMPLATES } from '../../constants/couponTemplates';
+
+// Templates guardam nomes Ionicons; o admin usa só Feather (outline, traço único).
+const TEMPLATE_ICON_MAP = {
+  sparkles: 'user-plus',
+  gift: 'gift',
+  star: 'star',
+  heart: 'heart',
+  bicycle: 'truck',
+  flame: 'zap',
+  people: 'users',
+  moon: 'moon',
+  sunny: 'sun',
+};
+const toFeatherIcon = (name) => TEMPLATE_ICON_MAP[name] || 'tag';
+
+// Badge vem em caixa alta dos templates; exibe em sentence case (siglas preservadas).
+const toSentenceCase = (label = '') =>
+  label
+    .toLowerCase()
+    .replace(/\bvip\b/g, 'VIP')
+    .replace(/^./, (c) => c.toUpperCase());
 
 export default function CouponTemplateSelectorModal({
   visible,
@@ -40,7 +61,7 @@ export default function CouponTemplateSelectorModal({
             <Text style={s.subtitle}>Escolha uma ideia de sucesso ou configure do zero</Text>
           </View>
           <Pressable onPress={onClose} style={s.closeBtn}>
-            <Ionicons name="close" size={20} color={COLORS.text} />
+            <Feather name="x" size={20} color={COLORS.text} />
           </Pressable>
         </View>
 
@@ -48,18 +69,18 @@ export default function CouponTemplateSelectorModal({
             {/* Opção Criar do Zero */}
             <Pressable style={s.scratchCard} onPress={handleScratch}>
               <View style={s.scratchIconBox}>
-                <Ionicons name="create-outline" size={22} color={COLORS.primary} />
+                <Feather name="edit-2" size={22} color={COLORS.text} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.scratchTitle}>Criar do Zero</Text>
                 <Text style={s.scratchDesc}>Configurar valores, regras e códigos manualmente</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
+              <Feather name="chevron-right" size={18} color={COLORS.textMuted} />
             </Pressable>
 
             <View style={s.dividerRow}>
               <View style={s.dividerLine} />
-              <Text style={s.dividerText}>OU ESCOLHA UM TEMPLATE GUIA</Text>
+              <Text style={s.dividerText}>Ou escolha um template guia</Text>
               <View style={s.dividerLine} />
             </View>
 
@@ -71,15 +92,15 @@ export default function CouponTemplateSelectorModal({
                 onPress={() => handleSelect(tmpl)}
               >
                 <View style={s.templateHeader}>
-                  <View style={[s.iconBox, { backgroundColor: `${tmpl.iconColor}15` }]}>
-                    <Ionicons name={tmpl.icon} size={20} color={tmpl.iconColor} />
+                  <View style={s.iconBox}>
+                    <Feather name={toFeatherIcon(tmpl.icon)} size={22} color={COLORS.text} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <View style={s.tagRow}>
                       <Text style={s.templateTitle}>{tmpl.title}</Text>
                       {tmpl.badge ? (
-                        <View style={[s.badgeWrap, { backgroundColor: `${tmpl.iconColor}20` }]}>
-                          <Text style={[s.badgeText, { color: tmpl.iconColor }]}>{tmpl.badge}</Text>
+                        <View style={s.badgeWrap}>
+                          <Text style={s.badgeText}>{toSentenceCase(tmpl.badge)}</Text>
                         </View>
                       ) : null}
                     </View>
@@ -90,7 +111,7 @@ export default function CouponTemplateSelectorModal({
                 {/* Preset Chips */}
                 <View style={s.presetPills}>
                   <View style={s.pill}>
-                    <Ionicons name="pricetag-outline" size={12} color={COLORS.textSecondary} />
+                    <Feather name="tag" size={14} color={COLORS.textSecondary} />
                     <Text style={s.pillText}>
                       {tmpl.suggestedType === 'percentage'
                         ? `${tmpl.suggestedValue}% OFF`
@@ -98,11 +119,11 @@ export default function CouponTemplateSelectorModal({
                     </Text>
                   </View>
                   <View style={s.pill}>
-                    <Ionicons name="cart-outline" size={12} color={COLORS.textSecondary} />
+                    <Feather name="shopping-cart" size={14} color={COLORS.textSecondary} />
                     <Text style={s.pillText}>Mínimo R$ {tmpl.suggestedMinOrder}</Text>
                   </View>
                   <View style={s.pill}>
-                    <Ionicons name="time-outline" size={12} color={COLORS.textSecondary} />
+                    <Feather name="clock" size={14} color={COLORS.textSecondary} />
                     <Text style={s.pillText}>{tmpl.suggestedDaysValid} dias</Text>
                   </View>
                 </View>
@@ -112,7 +133,7 @@ export default function CouponTemplateSelectorModal({
                   <Text style={s.codePreview}>Código sugerido: <Text style={s.codeBold}>{tmpl.suggestedCode}</Text></Text>
                   <View style={s.useBtn}>
                     <Text style={s.useBtnText}>Usar Ideia</Text>
-                    <Ionicons name="arrow-forward" size={12} color={COLORS.primary} />
+                    <Feather name="arrow-right" size={14} color={COLORS.primaryText} />
                   </View>
                 </View>
               </Pressable>
@@ -178,10 +199,8 @@ const s = StyleSheet.create({
     gap: SPACING[3],
   },
   scratchIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.md,
-    backgroundColor: `${COLORS.primary}18`,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -209,8 +228,7 @@ const s = StyleSheet.create({
   dividerText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.textMuted,
-    letterSpacing: 0.8,
+    color: COLORS.textSecondary,
   },
   templateCard: {
     backgroundColor: COLORS.backgroundCard,
@@ -226,9 +244,8 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.md,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -254,11 +271,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.backgroundElevated,
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
   },
   presetPills: {
     flexDirection: 'row',
@@ -299,11 +317,11 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    minHeight: 32,
+    minHeight: 40,
   },
   useBtnText: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: COLORS.primaryText,
   },
 });

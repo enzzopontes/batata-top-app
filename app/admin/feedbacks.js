@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { COLORS } from '../../constants/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -150,13 +151,13 @@ export default function AdminFeedbacks() {
       {/* Header */}
       <View style={s.header}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={8}>
-          <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.headerTitle} numberOfLines={1}>Avaliações</Text>
         </View>
         <Pressable onPress={loadFeedbacks} style={s.refreshBtn} hitSlop={8}>
-          {refreshing ? <ThreeDotsLoader color="#FCBB00" dotSize={5} /> : <Ionicons name="refresh-outline" size={22} color="#1A1A1A" />}
+          {refreshing ? <ThreeDotsLoader color={COLORS.primaryText} dotSize={5} /> : <Feather name="refresh-cw" size={20} color={COLORS.text} />}
         </Pressable>
       </View>
 
@@ -173,7 +174,7 @@ export default function AdminFeedbacks() {
           <View style={s.reputationCard}>
             <View style={s.scoreTopRow}>
               <View>
-                <Text style={s.scoreTitle}>NOTA DA LOJA</Text>
+                <Text style={s.scoreTitle}>Nota da loja</Text>
                 <View style={s.bigScoreRow}>
                   <Text style={s.bigScoreNum}>
                     {stats.average > 0 ? stats.average.toFixed(1) : '—'}
@@ -181,11 +182,11 @@ export default function AdminFeedbacks() {
                   <View style={s.starsCol}>
                     <View style={s.starsRow}>
                       {[1, 2, 3, 4, 5].map((st) => (
-                        <Ionicons
+                        <Feather
                           key={st}
                           name="star"
                           size={14}
-                          color={st <= Math.round(stats.average) ? '#FCBB00' : '#E5E7EB'}
+                          color={st <= Math.round(stats.average) ? COLORS.primary : '#D6D3D1'}
                         />
                       ))}
                     </View>
@@ -205,7 +206,7 @@ export default function AdminFeedbacks() {
             <View style={s.csatBox}>
               <View style={s.csatHeader}>
                 <View style={s.csatTitleRow}>
-                  <Ionicons name="thumbs-up" size={12} color="#059669" />
+                  <Feather name="thumbs-up" size={14} color="#15803D" />
                   <Text style={s.csatTitle}>Índice CSAT: {csatPercentage}% satisfeitos</Text>
                 </View>
                 <Text style={csatPercentage >= 90 ? s.csatTargetOk : s.csatTargetAlert}>
@@ -226,7 +227,7 @@ export default function AdminFeedbacks() {
                   <View key={rating} style={s.distRow}>
                     <View style={s.distStarNum}>
                       <Text style={s.distStarLabel}>{rating}</Text>
-                      <Ionicons name="star" size={10} color="#FCBB00" />
+                      <Feather name="star" size={12} color={COLORS.primary} />
                     </View>
                     <View style={s.progressBarBg}>
                       <View style={[s.progressBarFill, { width: `${pct}%` }]} />
@@ -258,7 +259,7 @@ export default function AdminFeedbacks() {
               onPress={() => { Haptics.selectionAsync(); setFilter('5'); }}
               style={[s.filterChip, filter === '5' && s.filterChipActiveAmber]}
             >
-              <Ionicons name="star" size={12} color={filter === '5' ? '#1A1A1A' : '#FCBB00'} />
+              <Feather name="star" size={14} color={filter === '5' ? COLORS.text : COLORS.primary} />
               <Text style={[s.filterChipText, filter === '5' && s.filterChipTextActiveDark]}>
                 5★ ({stats.distribution[5] || 0})
               </Text>
@@ -268,7 +269,7 @@ export default function AdminFeedbacks() {
               onPress={() => { Haptics.selectionAsync(); setFilter('4'); }}
               style={[s.filterChip, filter === '4' && s.filterChipActiveAmber]}
             >
-              <Ionicons name="star" size={12} color={filter === '4' ? '#1A1A1A' : '#FCBB00'} />
+              <Feather name="star" size={14} color={filter === '4' ? COLORS.text : COLORS.primary} />
               <Text style={[s.filterChipText, filter === '4' && s.filterChipTextActiveDark]}>
                 4★ ({stats.distribution[4] || 0})
               </Text>
@@ -287,7 +288,7 @@ export default function AdminFeedbacks() {
               onPress={() => { Haptics.selectionAsync(); setFilter('with_comment'); }}
               style={[s.filterChip, filter === 'with_comment' && s.filterChipActive]}
             >
-              <Ionicons name="chatbubble-outline" size={12} color={filter === 'with_comment' ? '#FFF' : '#6B7280'} />
+              <Feather name="message-square" size={14} color={filter === 'with_comment' ? '#FFF' : COLORS.textSecondary} />
               <Text style={[s.filterChipText, filter === 'with_comment' && s.filterChipTextActive]}>
                 Com comentários ({feedbacks.filter((f) => f.comment && f.comment.trim().length > 0).length})
               </Text>
@@ -297,7 +298,7 @@ export default function AdminFeedbacks() {
           {/* Feedbacks list */}
           {filteredFeedbacks.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="chatbubble-ellipses-outline" size={32} color="#A8A29E" />
+              <Feather name="message-square" size={32} color={COLORS.textMuted} />
               <Text style={s.emptyText}>Nenhuma avaliação encontrada</Text>
             </View>
           ) : (
@@ -325,11 +326,11 @@ export default function AdminFeedbacks() {
                       <View style={s.starsRowWithScore}>
                         <View style={s.starsRow}>
                           {[1, 2, 3, 4, 5].map((st) => (
-                            <Ionicons
+                            <Feather
                               key={st}
                               name="star"
-                              size={13}
-                              color={st <= fb.rating ? '#FCBB00' : '#E5E7EB'}
+                              size={14}
+                              color={st <= fb.rating ? COLORS.primary : '#D6D3D1'}
                             />
                           ))}
                         </View>
@@ -350,13 +351,13 @@ export default function AdminFeedbacks() {
                   {/* Metadata: Order & Phone */}
                   <View style={s.fbMetaRow}>
                     <View style={s.metaPill}>
-                      <Ionicons name="cube-outline" size={11} color="#6B7280" />
+                      <Feather name="package" size={14} color={COLORS.textSecondary} />
                       <Text style={s.metaText}>Pedido #{orderCode}</Text>
                     </View>
 
                     {fb.customer_phone ? (
                       <View style={s.metaPill}>
-                        <Ionicons name="call-outline" size={11} color="#6B7280" />
+                        <Feather name="phone" size={14} color={COLORS.textSecondary} />
                         <Text style={s.metaText}>{fb.customer_phone}</Text>
                       </View>
                     ) : null}
@@ -369,7 +370,7 @@ export default function AdminFeedbacks() {
                         onPress={() => handleWhatsAppReply(fb)}
                         style={s.whatsappBtn}
                       >
-                        <Ionicons name="logo-whatsapp" size={14} color="#FFF" />
+                        <Feather name="message-circle" size={16} color="#FFF" />
                         <Text style={s.whatsappBtnText}>WhatsApp</Text>
                       </Pressable>
                     ) : null}
@@ -378,12 +379,12 @@ export default function AdminFeedbacks() {
                       onPress={() => handleCopyReplyTemplate(fb)}
                       style={s.copyBtn}
                     >
-                      <Ionicons
-                        name={copiedId === fb.id ? 'checkmark' : 'copy-outline'}
-                        size={13}
-                        color={copiedId === fb.id ? '#059669' : '#4B5563'}
+                      <Feather
+                        name={copiedId === fb.id ? 'check' : 'copy'}
+                        size={16}
+                        color={copiedId === fb.id ? '#15803D' : COLORS.text}
                       />
-                      <Text style={[s.copyBtnText, copiedId === fb.id && { color: '#059669' }]}>
+                      <Text style={[s.copyBtnText, copiedId === fb.id && { color: '#15803D' }]}>
                         {copiedId === fb.id ? 'Copiado!' : 'Copiar resposta'}
                       </Text>
                     </Pressable>
@@ -415,15 +416,15 @@ const s = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 10,
+    backgroundColor: COLORS.borderLight,
+    borderRadius: 12,
   },
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#1A1A1A' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
   ifoodBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -435,7 +436,7 @@ const s = StyleSheet.create({
   },
   ifoodBadgeText: { fontSize: 9, fontWeight: '800', color: '#B45309' },
   headerSub: { fontSize: 11, color: '#9CA3AF', marginTop: 1 },
-  refreshBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderRadius: 10 },
+  refreshBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.borderLight, borderRadius: 12 },
 
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
   listContent: { padding: 12, paddingBottom: 24, gap: 8 },
@@ -453,7 +454,7 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  scoreTitle: { fontSize: 11, fontWeight: '800', color: '#78716C', letterSpacing: 0.4 },
+  scoreTitle: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
   bigScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   bigScoreNum: { fontSize: 28, fontWeight: '900', color: '#1A1A1A', letterSpacing: -0.5 },
   starsCol: { gap: 2 },
@@ -461,12 +462,12 @@ const s = StyleSheet.create({
   scoreSub: { fontSize: 11, fontWeight: '600', color: '#78716C' },
 
   reputationBadgeWrap: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F0FDF4',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  reputationBadgeLabel: { fontSize: 11, fontWeight: '800', color: '#059669' },
+  reputationBadgeLabel: { fontSize: 11, fontWeight: '800', color: '#15803D' },
 
   csatBox: {
     backgroundColor: '#F9FAFB',
@@ -477,17 +478,17 @@ const s = StyleSheet.create({
   csatHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   csatTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   csatTitle: { fontSize: 11, fontWeight: '800', color: '#1F2937' },
-  csatTargetOk: { fontSize: 11, fontWeight: '800', color: '#059669' },
-  csatTargetAlert: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  csatTargetOk: { fontSize: 11, fontWeight: '800', color: '#15803D' },
+  csatTargetAlert: { fontSize: 11, fontWeight: '800', color: COLORS.secondary },
   csatBarBg: { height: 6, backgroundColor: '#E5E7EB', borderRadius: 3, overflow: 'hidden' },
-  csatBarFill: { height: '100%', backgroundColor: '#10B981', borderRadius: 3 },
+  csatBarFill: { height: '100%', backgroundColor: '#15803D', borderRadius: 3 },
 
   distContainer: { gap: 3 },
   distRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   distStarNum: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 22 },
   distStarLabel: { fontSize: 11, fontWeight: '800', color: '#374151' },
   progressBarBg: { flex: 1, height: 6, backgroundColor: '#F3F4F6', borderRadius: 3, overflow: 'hidden' },
-  progressBarFill: { height: '100%', backgroundColor: '#FCBB00', borderRadius: 3 },
+  progressBarFill: { height: '100%', backgroundColor: COLORS.primary, borderRadius: 3 },
   distCountLabel: { fontSize: 11, fontWeight: '700', color: '#78716C', width: 24, textAlign: 'right' },
 
   totalRow: {
@@ -513,12 +514,12 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
-  filterChipActive: { backgroundColor: '#1A1A1A', borderColor: '#1A1A1A' },
+  filterChipActive: { backgroundColor: COLORS.text, borderColor: COLORS.text },
   filterChipActiveAmber: { backgroundColor: '#FCBB00', borderColor: '#FCBB00' },
-  filterChipActiveRose: { backgroundColor: '#EF4444', borderColor: '#EF4444' },
+  filterChipActiveRose: { backgroundColor: '#B91C1C', borderColor: '#B91C1C' },
   filterChipText: { fontSize: 12, fontWeight: '800', color: '#4B5563' },
   filterChipTextActive: { color: '#FFF' },
-  filterChipTextActiveDark: { color: '#1A1A1A' },
+  filterChipTextActiveDark: { color: COLORS.text },
 
   fbCard: {
     backgroundColor: '#FFF',
@@ -533,13 +534,13 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.backgroundElevated,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 13, fontWeight: '900', color: '#92400E' },
+  avatarLetter: { fontSize: 13, fontWeight: '900', color: COLORS.textSecondary },
   headerCustomerInfo: { flex: 1 },
   nameTimeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   customerName: { fontSize: 14, fontWeight: '800', color: '#1A1A1A', flex: 1, marginRight: 6 },
@@ -579,9 +580,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#059669',
+    backgroundColor: '#15803D',
     paddingHorizontal: 12,
-    height: 36,
+    height: 40,
     borderRadius: 8,
   },
   whatsappBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
@@ -589,12 +590,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.borderLight,
     paddingHorizontal: 10,
-    height: 36,
+    height: 40,
     borderRadius: 8,
   },
-  copyBtnText: { color: '#4B5563', fontSize: 12, fontWeight: '700' },
+  copyBtnText: { color: COLORS.text, fontSize: 12, fontWeight: '700' },
 
   empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
   emptyText: { color: '#78716C', fontWeight: '700', fontSize: 13 },

@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useMemo } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../supabaseConfig';
 import { isAdminUser, checkIsAdmin } from '../../utils/isAdmin';
@@ -69,15 +69,16 @@ function checkShouldBeOpen(openTime = '10:00', closeTime = '22:30', weeklySchedu
   }
 }
 
+// Atalhos: ícones Feather neutros (mesmo mapa página -> ícone do AdminTabBar)
 const QUICK_LINKS = [
-  { label: 'Cardápio', href: '/admin/produtos', icon: 'fast-food', color: COLORS.secondary, bg: '#FEE2E2' },
-  { label: 'Caixa', href: '/admin/caixa', icon: 'cash', color: '#15803D', bg: '#DCFCE7' },
-  { label: 'Cupons', href: '/admin/cupons', icon: 'pricetag', color: '#9333EA', bg: '#F3E8FF' },
-  { label: 'Campanhas', href: '/admin/campanhas', icon: 'megaphone', color: '#D97706', bg: '#FEF3C7' },
-  { label: 'Fotos', href: '/admin/imagens', icon: 'images', color: '#2563EB', bg: '#EFF6FF' },
-  { label: 'Promoções', href: '/admin/promocoes', icon: 'flame', color: COLORS.secondary, bg: '#FFEDD5' },
-  { label: 'Avaliações', href: '/admin/feedbacks', icon: 'star', color: '#CA8A04', bg: '#FEF9C3' },
-  { label: 'Equipe', href: '/admin/administradores', icon: 'shield-checkmark', color: '#4F46E5', bg: '#EEF2FF' },
+  { label: 'Cardápio', href: '/admin/produtos', icon: 'book-open' },
+  { label: 'Caixa', href: '/admin/caixa', icon: 'dollar-sign' },
+  { label: 'Cupons', href: '/admin/cupons', icon: 'tag' },
+  { label: 'Campanhas', href: '/admin/campanhas', icon: 'send' },
+  { label: 'Fotos', href: '/admin/imagens', icon: 'image' },
+  { label: 'Promoções', href: '/admin/promocoes', icon: 'percent' },
+  { label: 'Avaliações', href: '/admin/feedbacks', icon: 'star' },
+  { label: 'Equipe', href: '/admin/administradores', icon: 'users' },
 ];
 
 export default function AdminDashboard() {
@@ -454,10 +455,10 @@ export default function AdminDashboard() {
             accessibilityRole="button"
             accessibilityLabel="Voltar"
           >
-            <Ionicons name="arrow-back" size={22} color={COLORS.text} />
+            <Feather name="arrow-left" size={22} color={COLORS.text} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={s.partnerBadgeText}>PORTAL DO PARCEIRO</Text>
+            <Text style={s.partnerBadgeText}>Batata Top · Parceiro</Text>
             <Text style={s.headerTitle} numberOfLines={1}>Painel Admin</Text>
           </View>
           <View style={[s.liveIndicator, isOpen ? s.liveOpen : s.liveClosed]}>
@@ -473,13 +474,13 @@ export default function AdminDashboard() {
         {loadError && (
           <View style={s.errorBanner}>
             <View style={s.errorBannerRow}>
-              <Ionicons name="alert-circle" size={18} color="#B91C1C" />
+              <Feather name="alert-circle" size={18} color="#B91C1C" />
               <Text style={s.errorBannerText}>
                 Não foi possível carregar os dados do painel.
               </Text>
             </View>
             <Pressable style={s.errorRetryBtn} onPress={loadDashboard}>
-              <Ionicons name="refresh" size={14} color="#B91C1C" />
+              <Feather name="refresh-cw" size={14} color="#B91C1C" />
               <Text style={s.errorRetryBtnText}>Tentar novamente</Text>
             </Pressable>
           </View>
@@ -493,7 +494,7 @@ export default function AdminDashboard() {
           accessibilityLabel="Abrir gestor de pedidos"
         >
           <View style={s.ordersHeroIcon}>
-            <Ionicons name="receipt" size={22} color={stats.pending > 0 ? COLORS.white : COLORS.text} />
+            <Feather name="clipboard" size={22} color={stats.pending > 0 ? COLORS.white : COLORS.text} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[s.ordersHeroTitle, stats.pending > 0 && { color: COLORS.white }]}>
@@ -507,7 +508,7 @@ export default function AdminDashboard() {
           </View>
           <View style={[s.ordersHeroCta, stats.pending > 0 && s.ordersHeroCtaAlert]}>
             <Text style={[s.ordersHeroCtaText, stats.pending > 0 && { color: COLORS.secondary }]}>Abrir</Text>
-            <Ionicons name="arrow-forward" size={14} color={stats.pending > 0 ? COLORS.secondary : COLORS.text} />
+            <Feather name="arrow-right" size={14} color={stats.pending > 0 ? COLORS.secondary : COLORS.text} />
           </View>
         </Pressable>
 
@@ -515,13 +516,13 @@ export default function AdminDashboard() {
           {QUICK_LINKS.map((q) => (
             <Pressable
               key={q.href}
-              style={s.quickItem}
+              style={({ pressed }) => [s.quickItem, pressed && s.quickItemPressed]}
               onPress={() => router.push(q.href)}
               accessibilityRole="button"
               accessibilityLabel={q.label}
             >
-              <View style={[s.quickIcon, { backgroundColor: q.bg }]}>
-                <Ionicons name={q.icon} size={20} color={q.color} />
+              <View style={s.quickIcon}>
+                <Feather name={q.icon} size={22} color={COLORS.text} />
               </View>
               <Text style={s.quickLabel} numberOfLines={1}>{q.label}</Text>
             </Pressable>
@@ -543,7 +544,7 @@ export default function AdminDashboard() {
               onPress={() => setScheduleModalOpen(true)}
               hitSlop={6}
             >
-              <Ionicons name="calendar-outline" size={14} color={COLORS.primary} />
+              <Feather name="calendar" size={14} color={COLORS.primary} />
               <Text style={s.scheduleConfigBtnText}>Configurar</Text>
             </Pressable>
           </View>
@@ -551,8 +552,8 @@ export default function AdminDashboard() {
           {/* Badges de Modo & Status */}
           <View style={s.badgePillsRow}>
             <View style={[s.statusPill, isOpen ? s.pillOpen : s.pillClosed]}>
-              <Ionicons
-                name={isOpen ? 'checkmark-circle' : 'close-circle'}
+              <Feather
+                name={isOpen ? 'check-circle' : 'x-circle'}
                 size={13}
                 color={isOpen ? '#15803D' : '#B91C1C'}
               />
@@ -562,10 +563,10 @@ export default function AdminDashboard() {
             </View>
 
             <View style={[s.statusPill, isManualOverride ? s.pillManual : s.pillAuto]}>
-              <Ionicons
-                name={isManualOverride ? 'alert-circle' : 'sync'}
+              <Feather
+                name={isManualOverride ? 'alert-circle' : 'repeat'}
                 size={13}
-                color={isManualOverride ? COLORS.secondary : '#1D4ED8'}
+                color={isManualOverride ? COLORS.secondary : COLORS.textSecondary}
               />
               <Text style={[s.pillText, isManualOverride ? s.pillTextManual : s.pillTextAuto]}>
                 {isManualOverride
@@ -576,7 +577,7 @@ export default function AdminDashboard() {
 
             {isOpen && (
               <View style={[s.statusPill, s.pillWait]}>
-                <Ionicons name="hourglass-outline" size={13} color="#B45309" />
+                <Feather name="clock" size={13} color="#B45309" />
                 <Text style={s.pillTextWait}>
                   Espera: {val.waitTimeMin || 15}-{val.waitTimeMax || 22} min
                 </Text>
@@ -587,7 +588,7 @@ export default function AdminDashboard() {
           {/* Botão de reset rápido se estiver em override manual */}
           {isManualOverride && (
             <Pressable style={s.resetAutoBanner} onPress={handleResetToAuto}>
-              <Ionicons name="refresh" size={14} color="#1D4ED8" />
+              <Feather name="rotate-ccw" size={14} color={COLORS.text} />
               <Text style={s.resetAutoBannerText}>
                 Restaurar ciclo automático ({openTime} às {closeTime})
               </Text>
@@ -600,8 +601,8 @@ export default function AdminDashboard() {
               style={[s.actionBtn, isOpen ? s.btnDanger : s.btnSuccess]}
               onPress={handleToggleStore}
             >
-              <Ionicons
-                name={isOpen ? 'power' : 'flash'}
+              <Feather
+                name="power"
                 size={16}
                 color={isOpen ? COLORS.secondary : '#15803D'}
               />
@@ -614,8 +615,8 @@ export default function AdminDashboard() {
               style={[s.actionBtn, isDeliveryEnabled ? s.btnDeliveryOn : s.btnDeliveryOff]}
               onPress={handleToggleDelivery}
             >
-              <Ionicons
-                name="bicycle"
+              <Feather
+                name="truck"
                 size={16}
                 color={isDeliveryEnabled ? COLORS.white : COLORS.textSecondary}
               />
@@ -629,8 +630,8 @@ export default function AdminDashboard() {
               onPress={() => setFeeModalOpen(true)}
               onLongPress={handleToggleDeliveryFee}
             >
-              <Ionicons
-                name="cash-outline"
+              <Feather
+                name="dollar-sign"
                 size={16}
                 color={isDeliveryFeeEnabled ? COLORS.primary : COLORS.textMuted}
               />
@@ -644,38 +645,26 @@ export default function AdminDashboard() {
         {/* Resumo de Hoje (Stats 2x2) */}
         <View style={s.statsGrid}>
           <View style={s.statsCard}>
-            <View style={[s.statsIcon, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="receipt" size={14} color="#D97706" />
-            </View>
             <Text style={s.statsLabel}>Pedidos Hoje</Text>
             <Text style={s.statsNumber}>{stats.total}</Text>
             <Text style={s.statsDetail}>{stats.pending} novos • {stats.preparing} em prep.</Text>
           </View>
 
           <View style={s.statsCard}>
-            <View style={[s.statsIcon, { backgroundColor: '#FFEDD5' }]}>
-              <Ionicons name="hourglass" size={14} color={COLORS.secondary} />
-            </View>
             <Text style={s.statsLabel}>Pendentes</Text>
             <Text style={[s.statsNumber, { color: COLORS.secondary }]}>{stats.pending}</Text>
             <Text style={s.statsDetail}>Aguardando confirmação</Text>
           </View>
 
           <View style={s.statsCard}>
-            <View style={[s.statsIcon, { backgroundColor: '#DBEAFE' }]}>
-              <Ionicons name="restaurant" size={14} color="#2563EB" />
-            </View>
             <Text style={s.statsLabel}>Na Cozinha</Text>
-            <Text style={[s.statsNumber, { color: '#2563EB' }]}>{stats.preparing}</Text>
+            <Text style={s.statsNumber}>{stats.preparing}</Text>
             <Text style={s.statsDetail}>Sendo preparados</Text>
           </View>
 
           <View style={s.statsCard}>
-            <View style={[s.statsIcon, { backgroundColor: '#DCFCE7' }]}>
-              <Ionicons name="trending-up" size={14} color="#15803D" />
-            </View>
             <Text style={s.statsLabel}>Faturamento</Text>
-            <Text style={[s.statsNumber, { color: '#15803D', fontSize: 17 }]} numberOfLines={1}>
+            <Text style={[s.statsNumber, { fontSize: 17 }]} numberOfLines={1}>
               R$ {stats.revenue.toFixed(2).replace('.', ',')}
             </Text>
             <Text style={s.statsDetail}>Pedidos finalizados</Text>
@@ -703,7 +692,7 @@ export default function AdminDashboard() {
               style={s.modalCloseBtn}
               hitSlop={8}
             >
-              <Ionicons name="close" size={20} color={COLORS.text} />
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
 
@@ -798,7 +787,7 @@ export default function AdminDashboard() {
               </View>
 
               <View style={s.infoNoticeBox}>
-                <Ionicons name="information-circle-outline" size={16} color={COLORS.secondary} />
+                <Feather name="info" size={16} color={COLORS.secondary} />
                 <Text style={s.infoNoticeText}>
                   Sobreposição manual: caso você alterne a loja pelo botão de forçar, a loja respeitará até o próximo horário programado ser atingido.
                 </Text>
@@ -823,7 +812,7 @@ export default function AdminDashboard() {
                   <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
                 ) : (
                   <>
-                    <Ionicons name="save-outline" size={16} color={COLORS.white} />
+                    <Feather name="save" size={16} color={COLORS.white} />
                     <Text style={s.modalSaveBtnText}>Salvar Horários</Text>
                   </>
                 )}
@@ -847,7 +836,7 @@ export default function AdminDashboard() {
               <Text style={s.modalSubtitle}>Ajuste o valor padrão da taxa de delivery</Text>
             </View>
             <Pressable onPress={() => setFeeModalOpen(false)} style={s.modalCloseBtn} hitSlop={8}>
-              <Ionicons name="close" size={20} color={COLORS.text} />
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
 
@@ -869,8 +858,8 @@ export default function AdminDashboard() {
                   ]}
                   onPress={handleToggleDeliveryFee}
                 >
-                  <Ionicons
-                    name={isDeliveryFeeEnabled ? 'checkmark-circle' : 'close-circle'}
+                  <Feather
+                    name={isDeliveryFeeEnabled ? 'check-circle' : 'x-circle'}
                     size={16}
                     color={isDeliveryFeeEnabled ? '#15803D' : '#B91C1C'}
                   />
@@ -958,10 +947,9 @@ const s = StyleSheet.create({
     borderColor: '#FCE8C3',
   },
   partnerBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#A16207',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -1144,8 +1132,8 @@ const s = StyleSheet.create({
     borderColor: '#FECACA',
   },
   pillAuto: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
+    backgroundColor: COLORS.borderLight,
+    borderColor: COLORS.border,
   },
   pillManual: {
     backgroundColor: '#FFF7ED',
@@ -1166,7 +1154,7 @@ const s = StyleSheet.create({
     color: '#B91C1C',
   },
   pillTextAuto: {
-    color: '#1D4ED8',
+    color: COLORS.textSecondary,
   },
   pillTextManual: {
     color: COLORS.secondary,
@@ -1181,18 +1169,18 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: COLORS.border,
     borderRadius: 10,
     paddingHorizontal: 10,
-    minHeight: 36,
+    minHeight: 40,
     marginBottom: 10,
   },
   resetAutoBannerText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#1D4ED8',
+    color: COLORS.text,
   },
 
   actionRow: {
@@ -1266,7 +1254,6 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: COLORS.textSecondary,
-    paddingRight: 28,
   },
   statsNumber: {
     fontSize: 20,
@@ -1341,19 +1328,25 @@ const s = StyleSheet.create({
   quickItem: {
     width: '25%',
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'center',
+    minHeight: 72,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
+  quickItemPressed: {
+    backgroundColor: COLORS.backgroundElevated,
+  },
+  // Sem chip colorido: ícone neutro solto, alinhado numa caixa fixa
   quickIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
   },
   quickLabel: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: COLORS.text,
   },
   menuList: {

@@ -6,7 +6,8 @@ import {
   Image, Modal, Dimensions, Platform
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { COLORS } from '../../constants/theme';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { supabase } from '../../supabaseConfig';
@@ -241,13 +242,13 @@ export default function AdminPromocoes() {
       {/* Header */}
       <View style={s.header}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={s.headerTitle} numberOfLines={1}>Promoções</Text>
         </View>
         <Pressable onPress={loadData} style={s.refreshBtn}>
-          <Ionicons name="refresh" size={20} color="#D97706" />
+          <Feather name="refresh-cw" size={20} color={COLORS.text} />
         </Pressable>
       </View>
 
@@ -291,7 +292,7 @@ export default function AdminPromocoes() {
                 <Image source={superPromoImgSrc} style={s.bannerImage} resizeMode="cover" />
               ) : (
                 <LinearGradient colors={['#C1440E', '#E3A008']} style={s.placeholderBanner}>
-                  <Ionicons name="flash" size={22} color="#FEF3C7" />
+                  <Feather name="percent" size={22} color="#FFF" />
                   <Text style={s.placeholderTitle}>Banner da Super Promoção</Text>
                   <Text style={s.placeholderSub}>Toque em Configurar para adicionar imagem</Text>
                 </LinearGradient>
@@ -306,12 +307,11 @@ export default function AdminPromocoes() {
               {/* Top Banner Chips */}
               <View style={s.bannerTopRow}>
                 <View style={s.bannerBadge}>
-                  <Ionicons name="flash" size={12} color="#FBBF24" />
-                  <Text style={s.bannerBadgeText}>SUPER PROMOÇÃO</Text>
+                  <Text style={s.bannerBadgeText}>Super promoção</Text>
                 </View>
                 <View style={[s.bannerStatusChip, superPromo.isActive ? s.chipActive : s.chipInactive]}>
                   <Text style={s.bannerStatusChipText}>
-                    {superPromo.isActive ? 'ATIVA' : 'PAUSADA'}
+                    {superPromo.isActive ? 'Ativa' : 'Pausada'}
                   </Text>
                 </View>
               </View>
@@ -337,7 +337,7 @@ export default function AdminPromocoes() {
                 <Switch
                   value={superPromo.isActive}
                   onValueChange={handleToggleSuperActive}
-                  trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                  trackColor={{ false: COLORS.border, true: '#15803D' }}
                   thumbColor="#FFF"
                 />
               </View>
@@ -349,11 +349,11 @@ export default function AdminPromocoes() {
               {/* Validity Chips */}
               <View style={s.chipsRow}>
                 <View style={s.chip}>
-                  <Ionicons name="pricetag-outline" size={12} color="#D97706" />
+                  <Feather name="tag" size={14} color={COLORS.textSecondary} />
                   <Text style={s.chipText}>R$ {Number(superPromo.price).toFixed(2)} / un</Text>
                 </View>
                 <View style={s.chip}>
-                  <Ionicons name="image-outline" size={12} color="#2563EB" />
+                  <Feather name="image" size={14} color={COLORS.textSecondary} />
                   <Text style={s.chipText}>{superPromoImgSrc ? 'Banner Ativo' : 'Sem Banner'}</Text>
                 </View>
               </View>
@@ -363,7 +363,7 @@ export default function AdminPromocoes() {
                 style={s.configBtnAmber}
                 onPress={() => setIsSuperModalVisible(true)}
               >
-                <Ionicons name="options-outline" size={18} color="#FFF" />
+                <Feather name="sliders" size={16} color="#FFF" />
                 <Text style={s.configBtnText}>Configurar Campanha & Banner</Text>
               </Pressable>
             </View>
@@ -378,8 +378,8 @@ export default function AdminPromocoes() {
               {itemPromoImgSrc ? (
                 <Image source={itemPromoImgSrc} style={s.bannerImage} resizeMode="cover" />
               ) : (
-                <LinearGradient colors={['#1E40AF', '#3B82F6']} style={s.placeholderBanner}>
-                  <Ionicons name="pricetags" size={22} color="#DBEAFE" />
+                <LinearGradient colors={[COLORS.text, COLORS.textSecondary]} style={s.placeholderBanner}>
+                  <Feather name="tag" size={22} color="#FFF" />
                   <Text style={s.placeholderTitle}>Banner de Ofertas Selecionadas</Text>
                   <Text style={s.placeholderSub}>Toque em Gerenciar para personalizar</Text>
                 </LinearGradient>
@@ -394,12 +394,11 @@ export default function AdminPromocoes() {
               {/* Top Banner Chips */}
               <View style={s.bannerTopRow}>
                 <View style={s.bannerBadge}>
-                  <Ionicons name="pricetags" size={12} color="#60A5FA" />
-                  <Text style={s.bannerBadgeText}>OFERTAS SELECIONADAS</Text>
+                  <Text style={s.bannerBadgeText}>Ofertas selecionadas</Text>
                 </View>
                 <View style={[s.bannerStatusChip, itemPromo.isActive ? s.chipActive : s.chipInactive]}>
                   <Text style={s.bannerStatusChipText}>
-                    {itemPromo.isActive ? 'ATIVA' : 'PAUSADA'}
+                    {itemPromo.isActive ? 'Ativa' : 'Pausada'}
                   </Text>
                 </View>
               </View>
@@ -425,7 +424,7 @@ export default function AdminPromocoes() {
                 <Switch
                   value={itemPromo.isActive}
                   onValueChange={handleToggleItemActive}
-                  trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                  trackColor={{ false: COLORS.border, true: '#15803D' }}
                   thumbColor="#FFF"
                 />
               </View>
@@ -437,21 +436,21 @@ export default function AdminPromocoes() {
               {/* Validity Chips */}
               <View style={s.chipsRow}>
                 <View style={s.chip}>
-                  <Ionicons name="restaurant-outline" size={12} color="#2563EB" />
+                  <Feather name="book-open" size={14} color={COLORS.textSecondary} />
                   <Text style={s.chipText}>{promoProducts.length} Pratos Selecionados</Text>
                 </View>
                 <View style={s.chip}>
-                  <Ionicons name="image-outline" size={12} color="#6B7280" />
+                  <Feather name="image" size={14} color={COLORS.textSecondary} />
                   <Text style={s.chipText}>{itemPromoImgSrc ? 'Banner Ativo' : 'Sem Banner'}</Text>
                 </View>
               </View>
 
               {/* Action Button */}
               <Pressable
-                style={s.configBtnBlue}
+                style={s.configBtnAmber}
                 onPress={() => setIsItemModalVisible(true)}
               >
-                <Ionicons name="list-outline" size={18} color="#FFF" />
+                <Feather name="edit-2" size={16} color="#FFF" />
                 <Text style={s.configBtnText}>Gerenciar Produtos & Banner</Text>
               </Pressable>
             </View>
@@ -472,7 +471,7 @@ export default function AdminPromocoes() {
               <ThreeDotsLoader color="#FFFFFF" dotSize={7} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={18} color="#FFF" />
+                <Feather name="save" size={16} color="#FFF" />
                 <Text style={s.masterSaveBtnText}>Sincronizar Todas as Configurações</Text>
               </>
             )}
@@ -498,7 +497,7 @@ export default function AdminPromocoes() {
               <Text style={s.modalSubtitle}>Preço promocional único em todas as batatas</Text>
             </View>
             <Pressable onPress={() => setIsSuperModalVisible(false)} style={s.modalCloseBtn}>
-              <Ionicons name="close" size={22} color="#374151" />
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
 
@@ -512,7 +511,7 @@ export default function AdminPromocoes() {
               <Switch
                 value={superPromo.isActive}
                 onValueChange={(val) => setSuperPromo(prev => ({ ...prev, isActive: val }))}
-                trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                trackColor={{ false: COLORS.border, true: '#15803D' }}
                 thumbColor="#FFF"
               />
             </View>
@@ -572,7 +571,7 @@ export default function AdminPromocoes() {
                   style={[s.thumbItem, !superPromo.imageId && s.thumbItemSelected]}
                   onPress={() => setSuperPromo(prev => ({ ...prev, imageId: null }))}
                 >
-                  <Ionicons name="close-circle-outline" size={26} color="#9CA3AF" />
+                  <Feather name="x-circle" size={22} color={COLORS.textMuted} />
                   <Text style={s.thumbItemText}>Sem Banner</Text>
                 </Pressable>
 
@@ -608,7 +607,7 @@ export default function AdminPromocoes() {
                 <Image source={superPromoImgSrc} style={s.modalPreviewImg} resizeMode="cover" />
               ) : (
                 <View style={s.modalEmptyPreview}>
-                  <Ionicons name="image-outline" size={32} color="#9CA3AF" />
+                  <Feather name="image" size={28} color={COLORS.textMuted} />
                   <Text style={s.modalEmptyPreviewText}>Nenhum banner selecionado</Text>
                 </View>
               )}
@@ -654,7 +653,7 @@ export default function AdminPromocoes() {
               <Text style={s.modalSubtitle}>Selecione pratos e ajuste preços promocionais</Text>
             </View>
             <Pressable onPress={() => setIsItemModalVisible(false)} style={s.modalCloseBtn}>
-              <Ionicons name="close" size={22} color="#374151" />
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
 
@@ -668,7 +667,7 @@ export default function AdminPromocoes() {
               <Switch
                 value={itemPromo.isActive}
                 onValueChange={(val) => setItemPromo(prev => ({ ...prev, isActive: val }))}
-                trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                trackColor={{ false: COLORS.border, true: '#15803D' }}
                 thumbColor="#FFF"
               />
             </View>
@@ -700,7 +699,7 @@ export default function AdminPromocoes() {
                   style={[s.thumbItem, !itemPromo.imageId && s.thumbItemSelected]}
                   onPress={() => setItemPromo(prev => ({ ...prev, imageId: null }))}
                 >
-                  <Ionicons name="close-circle-outline" size={26} color="#9CA3AF" />
+                  <Feather name="x-circle" size={22} color={COLORS.textMuted} />
                   <Text style={s.thumbItemText}>Sem Banner</Text>
                 </Pressable>
 
@@ -751,7 +750,7 @@ export default function AdminPromocoes() {
 
             {/* Search Input */}
             <View style={s.searchWrap}>
-              <Ionicons name="search" size={18} color="#9CA3AF" />
+              <Feather name="search" size={16} color={COLORS.textMuted} />
               <TextInput
                 style={s.searchTextInput}
                 placeholder="Buscar prato por nome..."
@@ -760,8 +759,8 @@ export default function AdminPromocoes() {
                 placeholderTextColor="#9CA3AF"
               />
               {searchQuery.length > 0 && (
-                <Pressable onPress={() => setSearchQuery('')}>
-                  <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                <Pressable onPress={() => setSearchQuery('')} hitSlop={12} accessibilityLabel="Limpar busca">
+                  <Feather name="x" size={16} color={COLORS.textSecondary} />
                 </Pressable>
               )}
             </View>
@@ -779,7 +778,7 @@ export default function AdminPromocoes() {
                       onPress={() => handleToggleProduct(product)}
                     >
                       <View style={[s.checkbox, isSelected && s.checkboxChecked]}>
-                        {isSelected && <Ionicons name="checkmark" size={14} color="#FFF" />}
+                        {isSelected && <Feather name="check" size={14} color="#FFF" />}
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={s.prodName}>{product.name}</Text>
@@ -817,7 +816,7 @@ export default function AdminPromocoes() {
               <Text style={s.modalCancelText}>Cancelar</Text>
             </Pressable>
             <Pressable
-              style={[s.modalSaveBtn, { backgroundColor: '#2563EB' }]}
+              style={s.modalSaveBtn}
               onPress={async () => {
                 await savePromoSettings(superPromo, itemPromo, promoProducts, true);
                 setIsItemModalVisible(false);
@@ -962,15 +961,15 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },
-  bannerBadgeText: { fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
+  bannerBadgeText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
   bannerStatusChip: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
   },
-  chipActive: { backgroundColor: 'rgba(16, 185, 129, 0.9)' },
+  chipActive: { backgroundColor: 'rgba(21, 128, 61, 0.92)' },
   chipInactive: { backgroundColor: 'rgba(55, 65, 81, 0.85)' },
-  bannerStatusChipText: { fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
+  bannerStatusChipText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
 
   bannerBottomRow: {
     position: 'absolute',
@@ -998,8 +997,8 @@ const s = StyleSheet.create({
   typeBadgeRow: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   badgeMassa: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   badgeMassaText: { fontSize: 11, fontWeight: '900', color: '#92400E' },
-  badgeItem: { backgroundColor: '#DBEAFE', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  badgeItemText: { fontSize: 11, fontWeight: '900', color: '#1E40AF' },
+  badgeItem: { backgroundColor: COLORS.backgroundElevated, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  badgeItemText: { fontSize: 11, fontWeight: '900', color: COLORS.textSecondary },
   badgePrecoFixo: { backgroundColor: '#F3F4F6', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   badgePrecoFixoText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
   campaignTitle: { fontSize: 15, fontWeight: '900', color: '#111827' },
@@ -1018,7 +1017,7 @@ const s = StyleSheet.create({
   chipText: { fontSize: 11, fontWeight: '700', color: '#4B5563' },
 
   configBtnAmber: {
-    backgroundColor: '#D97706',
+    backgroundColor: COLORS.primaryText,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1027,7 +1026,7 @@ const s = StyleSheet.create({
     height: 40,
   },
   configBtnBlue: {
-    backgroundColor: '#2563EB',
+    backgroundColor: COLORS.primaryText,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1136,7 +1135,7 @@ const s = StyleSheet.create({
     marginRight: 8,
     backgroundColor: '#F9FAFB',
   },
-  thumbItemSelected: { borderColor: '#D97706', backgroundColor: '#FFF' },
+  thumbItemSelected: { borderColor: COLORS.primary, backgroundColor: '#FFF' },
   thumbItemImg: { width: '100%', height: 48, borderRadius: 8 },
   thumbItemText: { fontSize: 11, fontWeight: '700', color: '#4B5563', marginTop: 4, textAlign: 'center' },
 
@@ -1173,7 +1172,7 @@ const s = StyleSheet.create({
   },
   catPillsRow: { flexDirection: 'row', gap: 4 },
   catPill: { paddingHorizontal: 8, minHeight: 30, justifyContent: 'center', borderRadius: 8, backgroundColor: '#F3F4F6' },
-  catPillActive: { backgroundColor: '#2563EB' },
+  catPillActive: { backgroundColor: COLORS.text },
   catPillText: { fontSize: 11, fontWeight: '800', color: '#6B7280' },
   catPillTextActive: { color: '#FFF' },
 
@@ -1201,7 +1200,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
-  productItemRowSelected: { borderColor: '#2563EB', backgroundColor: '#EFF6FF' },
+  productItemRowSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.warningBg },
   productItemLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   checkbox: {
     width: 20,
@@ -1212,7 +1211,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
+  checkboxChecked: { backgroundColor: COLORS.primaryText, borderColor: COLORS.primaryText },
   prodName: { fontSize: 13, fontWeight: '800', color: '#111827' },
   prodPriceOrig: { fontSize: 11, color: '#9CA3AF', fontWeight: '600', marginTop: 1 },
 
@@ -1222,7 +1221,7 @@ const s = StyleSheet.create({
     width: 76,
     height: 36,
     borderWidth: 1.5,
-    borderColor: '#93C5FD',
+    borderColor: COLORS.primary,
     backgroundColor: '#FFF',
     borderRadius: 10,
     textAlign: 'center',
@@ -1253,7 +1252,7 @@ const s = StyleSheet.create({
     flex: 2,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#D97706',
+    backgroundColor: COLORS.primaryText,
     alignItems: 'center',
     justifyContent: 'center',
   },

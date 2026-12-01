@@ -10,7 +10,8 @@ import {
   Switch,
   Image,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { COLORS } from '../../constants/theme';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../supabaseConfig';
@@ -299,7 +300,6 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
       <View style={s.headerRow}>
         <View style={{ flex: 1, paddingRight: 10 }}>
           <View style={s.titleWithIcon}>
-            <Ionicons name="images" size={18} color="#D97706" />
             <Text style={s.sectionTitle}>Banners da Home (App & Site)</Text>
           </View>
           <Text style={s.sectionSub}>
@@ -308,7 +308,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
         </View>
 
         <Pressable style={s.addBtn} onPress={handleOpenCreate}>
-          <Ionicons name="add" size={18} color="#111827" />
+          <Feather name="plus" size={16} color={COLORS.text} />
           <Text style={s.addBtnText}>Novo Banner</Text>
         </Pressable>
       </View>
@@ -320,7 +320,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
         </View>
       ) : banners.length === 0 ? (
         <View style={s.emptyBox}>
-          <Ionicons name="images-outline" size={32} color="#9CA3AF" />
+          <Feather name="image" size={28} color={COLORS.textMuted} />
           <Text style={s.emptyText}>
             Nenhum banner cadastrado. Toque em &quot;Novo Banner&quot; para adicionar.
           </Text>
@@ -333,12 +333,12 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                 <Image source={{ uri: b.image_url }} style={s.previewImg} resizeMode="cover" />
                 {!b.is_active && (
                   <View style={s.inactiveOverlay}>
-                    <Text style={s.inactiveOverlayText}>INATIVO</Text>
+                    <Text style={s.inactiveOverlayText}>Inativo</Text>
                   </View>
                 )}
                 {b.coupon && (
                   <View style={s.couponChip}>
-                    <Ionicons name="pricetag" size={11} color="#FBBF24" />
+                    <Feather name="tag" size={14} color="#FFF" />
                     <Text style={s.couponChipText}>Cupom: {b.coupon.code}</Text>
                   </View>
                 )}
@@ -356,14 +356,14 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                   <Switch
                     value={Boolean(b.is_active)}
                     onValueChange={() => handleToggleStatus(b)}
-                    trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                    trackColor={{ false: COLORS.border, true: '#15803D' }}
                     thumbColor="#FFF"
                   />
-                  <Pressable style={s.iconBtn} onPress={() => handleOpenEdit(b)}>
-                    <Ionicons name="create-outline" size={18} color="#374151" />
+                  <Pressable style={s.iconBtn} onPress={() => handleOpenEdit(b)} accessibilityLabel="Editar banner">
+                    <Feather name="edit-2" size={20} color={COLORS.text} />
                   </Pressable>
-                  <Pressable style={s.iconBtn} onPress={() => handleDelete(b)}>
-                    <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                  <Pressable style={s.iconBtn} onPress={() => handleDelete(b)} accessibilityLabel="Excluir banner">
+                    <Feather name="trash-2" size={20} color="#B91C1C" />
                   </Pressable>
                 </View>
               </View>
@@ -388,7 +388,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
               <Text style={s.modalSub}>Aparece no topo da Home do App e do Site</Text>
             </View>
             <Pressable onPress={() => setModalVisible(false)} style={s.closeBtn}>
-              <Ionicons name="close" size={20} color="#374151" />
+              <Feather name="x" size={20} color={COLORS.text} />
             </Pressable>
           </View>
 
@@ -401,7 +401,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                   onPress={handlePickFromGallery}
                   disabled={uploadingImage}
                 >
-                  <Ionicons name="cloud-upload-outline" size={13} color="#C1440E" />
+                  <Feather name="upload" size={14} color={COLORS.text} />
                   <Text style={s.compactActionText}>
                     {uploadingImage ? 'Subindo...' : 'Galeria'}
                   </Text>
@@ -410,7 +410,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                   style={[s.compactActionBtn, showUrlInput && s.compactActionBtnActive]}
                   onPress={() => setShowUrlInput((v) => !v)}
                 >
-                  <Ionicons name="link-outline" size={13} color="#6B7280" />
+                  <Feather name="link" size={14} color={COLORS.textSecondary} />
                   <Text style={s.compactActionText}>URL</Text>
                 </Pressable>
               </View>
@@ -428,7 +428,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                   autoCapitalize="none"
                 />
                 <Pressable onPress={() => setShowUrlInput(false)} style={s.closeUrlBtn}>
-                  <Ionicons name="close" size={16} color="#9CA3AF" />
+                  <Feather name="x" size={16} color={COLORS.textSecondary} />
                 </Pressable>
               </View>
             )}
@@ -461,7 +461,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                           <Text style={[s.bannerCardTitle, isSelected && s.bannerCardTitleSelected]} numberOfLines={1}>
                             {friendlyName}
                           </Text>
-                          {isSelected && <Ionicons name="checkmark-circle" size={13} color="#E3A008" />}
+                          {isSelected && <Feather name="check-circle" size={14} color={COLORS.primaryText} />}
                         </View>
                         {/* Imagem pequena embaixo */}
                         <Image source={{ uri }} style={s.bannerCardImg} resizeMode="cover" />
@@ -477,12 +477,12 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
               <View style={s.selectedBar}>
                 <Image source={{ uri: imageUrl }} style={s.selectedBarThumb} resizeMode="cover" />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.selectedBarBadge}>✓ IMAGEM SELECIONADA</Text>
+                  <Text style={s.selectedBarBadge}>Imagem selecionada</Text>
                   <Text style={s.selectedBarText} numberOfLines={1}>
                     {title || 'Banner pronto'}
                   </Text>
                 </View>
-                <Pressable onPress={() => setImageUrl('')}>
+                <Pressable onPress={() => setImageUrl('')} hitSlop={10}>
                   <Text style={s.selectedBarTrocar}>Trocar</Text>
                 </Pressable>
               </View>
@@ -544,7 +544,7 @@ export default function AdminHomeBannersSection({ promoImages = [] }) {
                 <Switch
                   value={isActive}
                   onValueChange={setIsActive}
-                  trackColor={{ false: '#E5E7EB', true: '#10B981' }}
+                  trackColor={{ false: COLORS.border, true: '#15803D' }}
                   thumbColor="#FFF"
                 />
               </View>
@@ -655,8 +655,7 @@ const s = StyleSheet.create({
   inactiveOverlayText: {
     color: '#FFF',
     fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 1,
+    fontWeight: '800',
   },
   couponChip: {
     position: 'absolute',
@@ -699,12 +698,12 @@ const s = StyleSheet.create({
     gap: 6,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: COLORS.backgroundElevated,
   },
   sheet: {
     backgroundColor: '#FFF',
@@ -765,7 +764,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    minHeight: 32,
+    minHeight: 40,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -799,8 +798,8 @@ const s = StyleSheet.create({
     color: '#111827',
   },
   closeUrlBtn: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -857,14 +856,13 @@ const s = StyleSheet.create({
   },
   selectedBarBadge: {
     fontSize: 11,
-    fontWeight: '900',
-    color: '#92400E',
-    textTransform: 'uppercase',
+    fontWeight: '800',
+    color: COLORS.warningText,
   },
   selectedBarTrocar: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#DC2626',
+    color: '#B91C1C',
     paddingHorizontal: 6,
   },
   subLabel: {

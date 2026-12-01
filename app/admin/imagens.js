@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -31,10 +31,10 @@ const MAX_BASE64_LENGTH = 2_750_000;
 const MAX_IMAGE_DIMENSION = 1000;
 
 const UPLOAD_CATEGORIES = [
-  { key: 'product', label: 'Produto', color: '#D97706', icon: 'fast-food-outline' },
-  { key: 'promo', label: 'Banner / Promoção', color: '#EA580C', icon: 'megaphone-outline' },
-  { key: 'brand', label: 'Logo / Identidade', color: '#7C3AED', icon: 'ribbon-outline' },
-  { key: 'general', label: 'Geral', color: '#2563EB', icon: 'images-outline' },
+  { key: 'product', label: 'Produto', icon: 'shopping-bag' },
+  { key: 'promo', label: 'Banner / Promoção', icon: 'percent' },
+  { key: 'brand', label: 'Logo / Identidade', icon: 'award' },
+  { key: 'general', label: 'Geral', icon: 'image' },
 ];
 
 const CATEGORIES = [
@@ -601,17 +601,17 @@ export default function AdminImagens() {
     <View style={[s.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={s.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={s.backBtn} hitSlop={10}>
-          <Ionicons name="chevron-back" size={24} color={COLORS.text} />
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} style={({ pressed }) => [s.backBtn, pressed && s.iconBtnPressed]} hitSlop={10} accessibilityLabel="Voltar">
+          <Feather name="arrow-left" size={22} color={COLORS.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle} numberOfLines={1}>Galeria de Mídia</Text>
+          <Text style={s.headerTitle} numberOfLines={1}>Galeria de mídia</Text>
         </View>
-        <Pressable onPress={loadImages} style={s.refreshBtn} hitSlop={10} disabled={refreshing}>
+        <Pressable onPress={loadImages} style={({ pressed }) => [s.refreshBtn, pressed && s.iconBtnPressed]} hitSlop={10} disabled={refreshing} accessibilityLabel="Atualizar galeria">
           {refreshing ? (
-            <ActivityIndicator size="small" color={COLORS.primary} />
+            <ActivityIndicator size="small" color={COLORS.primaryText} />
           ) : (
-            <Ionicons name="refresh-outline" size={22} color={COLORS.text} />
+            <Feather name="refresh-cw" size={20} color={COLORS.text} />
           )}
         </Pressable>
       </View>
@@ -631,15 +631,15 @@ export default function AdminImagens() {
               return (
                 <Pressable
                   key={cat.key}
-                  style={[s.uploadCatBtn, isSelected && { backgroundColor: cat.color, borderColor: cat.color }]}
+                  style={[s.uploadCatBtn, isSelected && s.uploadCatBtnActive]}
                   onPress={() => setUploadCategory(cat.key)}
                 >
-                  <Ionicons
+                  <Feather
                     name={cat.icon}
                     size={14}
-                    color={isSelected ? COLORS.white : cat.color}
+                    color={isSelected ? COLORS.primaryText : COLORS.textSecondary}
                   />
-                  <Text style={[s.uploadCatBtnText, isSelected && { color: COLORS.white }]} numberOfLines={2}>
+                  <Text style={[s.uploadCatBtnText, isSelected && s.uploadCatBtnTextActive]} numberOfLines={2}>
                     {cat.label}
                   </Text>
                 </Pressable>
@@ -655,13 +655,13 @@ export default function AdminImagens() {
           >
             {uploading ? (
               <View style={s.uploadingRow}>
-                <ThreeDotsLoader color={COLORS.white} dotSize={7} />
+                <ThreeDotsLoader color={COLORS.text} dotSize={7} />
                 <Text style={s.uploadActionBtnText}>Otimizando e enviando WebP...</Text>
               </View>
             ) : (
               <>
-                <Ionicons name="images-outline" size={18} color={COLORS.white} />
-                <Text style={s.uploadActionBtnText}>Escolher imagem da Galeria</Text>
+                <Feather name="image" size={16} color={COLORS.text} />
+                <Text style={s.uploadActionBtnText}>Escolher imagem da galeria</Text>
               </>
             )}
           </Pressable>
@@ -671,7 +671,7 @@ export default function AdminImagens() {
         <View style={s.filterSection}>
           {/* Busca por nome */}
           <View style={s.searchContainer}>
-            <Ionicons name="search-outline" size={16} color={COLORS.textMuted} style={s.searchIcon} />
+            <Feather name="search" size={16} color={COLORS.textMuted} style={s.searchIcon} />
             <TextInput
               style={s.searchInput}
               placeholder="Buscar imagem por nome..."
@@ -681,8 +681,8 @@ export default function AdminImagens() {
               autoCapitalize="none"
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} hitSlop={10}>
-                <Ionicons name="close-circle" size={16} color={COLORS.textMuted} />
+              <Pressable onPress={() => setSearchQuery('')} hitSlop={10} style={s.clearBtn} accessibilityLabel="Limpar busca">
+                <Feather name="x" size={16} color={COLORS.textMuted} />
               </Pressable>
             )}
           </View>
@@ -714,7 +714,7 @@ export default function AdminImagens() {
           ) : filteredImages.length === 0 ? (
           <View style={s.empty}>
             <View style={s.emptyIconContainer}>
-              <Ionicons name="images-outline" size={28} color={COLORS.textMuted} />
+              <Feather name="image" size={28} color={COLORS.textMuted} />
             </View>
             <Text style={s.emptyTitle}>Nenhuma imagem encontrada</Text>
             <Text style={s.emptyText}>
@@ -743,7 +743,6 @@ export default function AdminImagens() {
                       <Pressable
                         style={({ pressed }) => [
                           s.categoryTag,
-                          { backgroundColor: categoryMeta.color },
                           pressed && !isActionBusy && { opacity: 0.85 },
                           isActionBusy && { opacity: 0.7 },
                         ]}
@@ -754,7 +753,7 @@ export default function AdminImagens() {
                         <Text style={s.categoryTagText} numberOfLines={1}>
                           {categoryMeta.label}
                         </Text>
-                        <Ionicons name="pencil" size={11} color={COLORS.white} />
+                        <Feather name="edit-2" size={14} color={COLORS.white} />
                       </Pressable>
                     </View>
 
@@ -793,10 +792,10 @@ export default function AdminImagens() {
                         onPress={() => handleCopyUrl(img)}
                         hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                       >
-                        <Ionicons
-                          name={isCopied ? 'checkmark-circle' : 'copy-outline'}
-                          size={13}
-                          color={isCopied ? COLORS.success : COLORS.textSecondary}
+                        <Feather
+                          name={isCopied ? 'check-circle' : 'copy'}
+                          size={14}
+                          color={isCopied ? '#15803D' : COLORS.textSecondary}
                         />
                         <Text style={[s.actionBtnText, isCopied && s.actionBtnTextCopied]}>
                           {isCopied ? 'Copiado!' : 'Copiar URL'}
@@ -808,8 +807,9 @@ export default function AdminImagens() {
                         onPress={() => handleDeletePress(img)}
                         disabled={isActionBusy}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityLabel="Excluir imagem"
                       >
-                        <Ionicons name="trash-outline" size={14} color={COLORS.error} />
+                        <Feather name="trash-2" size={16} color="#B91C1C" />
                       </Pressable>
                     </View>
                   </View>
@@ -837,10 +837,10 @@ export default function AdminImagens() {
             >
               <View style={s.modalHeader}>
                 <View style={s.modalEditIcon}>
-                  <Ionicons name="pricetag-outline" size={22} color={COLORS.primary} />
+                  <Feather name="tag" size={22} color={COLORS.text} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.modalTitle}>Alterar Categoria</Text>
+                  <Text style={s.modalTitle}>Alterar categoria</Text>
                   <Text style={s.modalSub}>A URL da imagem permanece inalterada.</Text>
                 </View>
               </View>
@@ -872,30 +872,28 @@ export default function AdminImagens() {
                       key={cat.key}
                       style={({ pressed }) => [
                         s.categoryOptionItem,
-                        isCurrent && { borderColor: cat.color, backgroundColor: `${cat.color}12` },
-                        pressed && !updatingCategory && { opacity: 0.8 },
+                        isCurrent && s.categoryOptionItemActive,
+                        pressed && !updatingCategory && !isCurrent && s.iconBtnPressed,
                       ]}
                       onPress={() => handleSelectNewCategory(cat.key)}
                       disabled={!!updatingCategory}
                     >
-                      <View style={[s.categoryOptionIconWrap, { backgroundColor: `${cat.color}18` }]}>
-                        <Ionicons name={cat.icon} size={16} color={cat.color} />
+                      <View style={s.categoryOptionIconWrap}>
+                        <Feather name={cat.icon} size={20} color={isCurrent ? COLORS.primaryText : COLORS.text} />
                       </View>
                       <Text
                         style={[
                           s.categoryOptionLabel,
-                          isCurrent && { color: cat.color, fontWeight: '800' },
+                          isCurrent && { color: COLORS.primaryText, fontWeight: '800' },
                         ]}
                       >
                         {cat.label}
                       </Text>
                       {updatingCategory === cat.key ? (
-                        <ActivityIndicator size="small" color={cat.color} />
+                        <ActivityIndicator size="small" color={COLORS.primaryText} />
                       ) : isCurrent ? (
-                        <Ionicons name="checkmark-circle" size={18} color={cat.color} />
-                      ) : (
-                        <View style={[s.categoryOptionDot, { backgroundColor: cat.color }]} />
-                      )}
+                        <Feather name="check-circle" size={18} color={COLORS.primaryText} />
+                      ) : null}
                     </Pressable>
                   );
                 })}
@@ -933,10 +931,10 @@ export default function AdminImagens() {
             >
               <View style={s.modalHeader}>
                 <View style={s.modalAlertIcon}>
-                  <Ionicons name="warning-outline" size={24} color={COLORS.error} />
+                  <Feather name="alert-circle" size={22} color="#B91C1C" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.modalTitle}>Excluir Imagem?</Text>
+                  <Text style={s.modalTitle}>Excluir imagem?</Text>
                   <Text style={s.modalSub}>Esta ação é irreversível e removerá a imagem do sistema.</Text>
                 </View>
               </View>
@@ -976,7 +974,7 @@ export default function AdminImagens() {
                     <ThreeDotsLoader color={COLORS.white} dotSize={7} />
                   ) : (
                     <>
-                      <Ionicons name="trash" size={16} color={COLORS.white} />
+                      <Feather name="trash-2" size={16} color={COLORS.white} />
                       <Text style={s.modalConfirmText}>Excluir</Text>
                     </>
                   )}
@@ -1007,6 +1005,8 @@ const s = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
   headerSub: { fontSize: 11, color: COLORS.textSecondary, marginTop: 1 },
   refreshBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  iconBtnPressed: { backgroundColor: COLORS.backgroundElevated },
+  clearBtn: { width: 40, height: 40, marginRight: -SPACING[3], alignItems: 'center', justifyContent: 'center' },
 
   scrollContent: { padding: 12, paddingBottom: 24 },
 
@@ -1035,7 +1035,7 @@ const s = StyleSheet.create({
   uploadCatBtn: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: 38,
+    minHeight: 40,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -1047,6 +1047,7 @@ const s = StyleSheet.create({
     gap: 4,
     backgroundColor: COLORS.backgroundElevated,
   },
+  uploadCatBtnActive: { backgroundColor: COLORS.warningBg, borderColor: COLORS.primary },
   uploadCatBtnText: {
     fontSize: 11,
     fontWeight: '700',
@@ -1054,6 +1055,7 @@ const s = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'center',
   },
+  uploadCatBtnTextActive: { color: COLORS.primaryText },
   uploadActionBtn: {
     minHeight: 40,
     borderRadius: 10,
@@ -1064,7 +1066,7 @@ const s = StyleSheet.create({
     gap: SPACING[2],
   },
   uploadingRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING[2] },
-  uploadActionBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.white },
+  uploadActionBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.text },
 
   // Filter Section
   filterSection: { marginBottom: 12, gap: 8 },
@@ -1089,7 +1091,7 @@ const s = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: 10,
     paddingHorizontal: 10,
-    minHeight: 34,
+    minHeight: 40,
     gap: 6,
   },
   categoryPillActive: { backgroundColor: COLORS.text, borderColor: COLORS.text },
@@ -1112,8 +1114,6 @@ const s = StyleSheet.create({
   emptyIconContainer: {
     width: 44,
     height: 44,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.grayLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING[1],
@@ -1149,12 +1149,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
+    backgroundColor: 'rgba(31,27,22,0.78)',
   },
   categoryTagText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.white,
-    textTransform: 'uppercase',
     flexShrink: 1,
   },
   bottomBadges: {
@@ -1174,16 +1174,16 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   formatBadgeWebp: {
-    backgroundColor: 'rgba(5,150,105,0.9)',
+    backgroundColor: 'rgba(21,128,61,0.92)',
   },
-  formatBadgeText: { fontSize: 10, fontWeight: '800', color: COLORS.white, letterSpacing: 0.3 },
+  formatBadgeText: { fontSize: 11, fontWeight: '800', color: COLORS.white, letterSpacing: 0.3 },
   dimensionBadge: {
     backgroundColor: 'rgba(0,0,0,0.7)',
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 6,
   },
-  dimensionBadgeText: { fontSize: 10, fontWeight: '700', color: COLORS.white },
+  dimensionBadgeText: { fontSize: 11, fontWeight: '700', color: COLORS.white },
 
   imgCardBody: { padding: 8, gap: 2 },
   imgName: { fontSize: 12, fontWeight: '700', color: COLORS.text },
@@ -1191,7 +1191,7 @@ const s = StyleSheet.create({
   imgCardActions: { flexDirection: 'row', gap: 6, marginTop: SPACING[1] },
   actionBtn: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 40,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.grayLight,
     flexDirection: 'row',
@@ -1201,12 +1201,14 @@ const s = StyleSheet.create({
   },
   actionBtnCopied: { backgroundColor: '#ECFDF5' },
   actionBtnText: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary },
-  actionBtnTextCopied: { color: COLORS.success },
+  actionBtnTextCopied: { color: '#15803D' },
   deleteBtn: {
-    minWidth: 36,
-    minHeight: 36,
+    minWidth: 40,
+    minHeight: 40,
     borderRadius: RADIUS.md,
-    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1232,18 +1234,14 @@ const s = StyleSheet.create({
   },
   modalHeader: { flexDirection: 'row', gap: SPACING[3], alignItems: 'flex-start' },
   modalAlertIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.lg,
-    backgroundColor: '#FEE2E2',
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalEditIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.warningBg,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1275,10 +1273,10 @@ const s = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.white,
   },
+  categoryOptionItemActive: { backgroundColor: COLORS.warningBg, borderColor: COLORS.primary },
   categoryOptionIconWrap: {
-    width: 30,
-    height: 30,
-    borderRadius: RADIUS.md,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1287,11 +1285,6 @@ const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.text,
-  },
-  categoryOptionDot: {
-    width: 8,
-    height: 8,
-    borderRadius: RADIUS.full,
   },
   modalActionRow: { flexDirection: 'row', gap: 10, marginTop: SPACING[1] },
   modalCancelBtn: {
@@ -1309,7 +1302,7 @@ const s = StyleSheet.create({
     flex: 1,
     minHeight: 40,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.error,
+    backgroundColor: '#B91C1C',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
