@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -58,9 +58,11 @@ export default function ExcluirConta() {
   const router = useRouter();
   const [reason, setReason] = useState('');
   const [confirmText, setConfirmText] = useState('');
-  // Reautenticação (servidor exige senha recente para contas com e-mail+senha)
+  // Reautenticação: senha é OPCIONAL (login do app é por código no e-mail).
+  // Sem senha, o servidor exige sessão recente (<10 min) e responde reauth_required.
   const [password, setPassword] = useState('');
-  const [needsPassword, setNeedsPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [reauthNeeded, setReauthNeeded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [protocol, setProtocol] = useState('');
   const [usedFallbackRpc, setUsedFallbackRpc] = useState(false);
@@ -72,22 +74,7 @@ export default function ExcluirConta() {
   }));
 
   const isConfirmed = confirmText.trim().toUpperCase() === 'EXCLUIR';
-  const canSubmit = isConfirmed && !submitting && (!needsPassword || password.length > 0);
-
-  useEffect(() => {
-    let active = true;
-    getEffectiveSession()
-      .then((s) => {
-        const providers = s?.user?.app_metadata?.providers;
-        if (active && Array.isArray(providers) && providers.includes('email')) {
-          setNeedsPassword(true);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const canSubmit = isConfirmed && !submitting;
   const completed = Boolean(protocol);
 
   async function requestDeletionViaRpc(trimmedReason, email) {
@@ -106,8 +93,14 @@ export default function ExcluirConta() {
     return rpcProtocol || `LGPD-EXC-${Date.now().toString(36).toUpperCase()}`;
   }
 
+  async function handleReenter() {
+    await performLogout(false);
+    router.replace('/auth/login');
+  }
+
   async function handleSubmit() {
     if (!canSubmit) return;
+    setReauthNeeded(false);
 
     setSubmitting(true);
     try {
@@ -145,12 +138,11 @@ export default function ExcluirConta() {
         } else if ((response.status >= 500 && response.status !== 503) || response.status === 404) {
           shouldFallbackToRpc = true;
         } else if (data?.code === 'reauth_required') {
-          setNeedsPassword(true);
-          showErrorAlert(
-            needsPassword
-              ? 'Senha incorreta. Confira e tente novamente.'
-              : 'Por segurança, saia da conta, entre novamente e tente excluir logo em seguida.'
-          );
+          if (password) {
+            showErrorAlert('Senha incorreta. Confira e tente novamente.');
+          } else {
+            setReauthNeeded(true);
+          }
           return;
         } else {
           showErrorAlert(data?.error || 'Não foi possível processar a exclusão da conta.');
@@ -162,7 +154,7 @@ export default function ExcluirConta() {
 
       if (shouldFallbackToRpc) {
         // O fallback não passa pela reautenticação do servidor: exige no cliente.
-        if (needsPassword) {
+        if (password) {
           const { error: reauthError } = await supabase.auth.signInWithPassword({
             email: userEmail,
             password,
@@ -174,9 +166,7 @@ export default function ExcluirConta() {
         } else {
           const lastSignIn = Date.parse(session.user.last_sign_in_at || '');
           if (!Number.isFinite(lastSignIn) || Date.now() - lastSignIn > 10 * 60 * 1000) {
-            showErrorAlert(
-              'Por segurança, saia da conta, entre novamente e tente excluir logo em seguida.'
-            );
+            setReauthNeeded(true);
             return;
           }
         }
@@ -351,9 +341,28 @@ export default function ExcluirConta() {
               />
             </View>
 
-            {needsPassword ? (
+            {reauthNeeded ? (
+              <View style={s.infoCard}>
+                <Text style={s.infoIntro}>
+                  Por segurança, saia da conta, entre novamente com o código do e-mail e exclua a
+                  conta em seguida.
+                </Text>
+                <Pressable
+                  style={({ pressed }) => [s.submitBtn, pressed && s.btnPressed]}
+                  onPress={handleReenter}
+                >
+                  <Text style={s.submitBtnText}>Entrar novamente</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            {!showPassword ? (
+              <Pressable onPress={() => setShowPassword(true)} hitSlop={8} style={s.fieldGroup}>
+                <Text style={s.fieldHint}>Tenho senha cadastrada</Text>
+              </Pressable>
+            ) : (
               <View style={s.fieldGroup}>
-                <Text style={s.fieldLabel}>Sua senha (confirma que é você)</Text>
+                <Text style={s.fieldLabel}>Tem senha cadastrada? Digite para confirmar (opcional)</Text>
                 <TextInput
                   style={s.input}
                   value={password}
@@ -367,7 +376,7 @@ export default function ExcluirConta() {
                   editable={!submitting}
                 />
               </View>
-            ) : null}
+            )}
 
             <View style={s.fieldGroup}>
               <Text style={s.fieldLabel}>Digite EXCLUIR para confirmar</Text>
