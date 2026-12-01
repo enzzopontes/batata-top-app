@@ -14,7 +14,7 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setSavedUser } from '../../utils/savedUserStorage';
 import { supabase } from '../../supabaseConfig';
 import { performLogout } from '../../utils/authSession';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from '../../constants/theme';
@@ -22,7 +22,6 @@ import { ThemedAlertHost, showThemedAlert, hideThemedAlert, showErrorAlert } fro
 import SwipeableBottomSheetModal from '../../components/SwipeableBottomSheetModal';
 
 const RESEND_SECONDS = 59;
-const SAVED_USER_KEY = '@batatatop:savedUser';
 
 // Mesma função de persistência do login.js — mantém "continuar como {nome}"
 // funcionando também pra quem entra por celular.
@@ -40,7 +39,7 @@ const persistSavedUser = async ({ name, email: emailParam }) => {
       provider: 'phone',
     };
 
-    await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(userData));
+    await setSavedUser(userData);
   } catch (e) {
     console.log('Falha ao salvar savedUser:', e);
   }

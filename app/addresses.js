@@ -7,10 +7,11 @@ import ThreeDotsLoader from '../components/ThreeDotsLoader';
 import {
   View, Text, ScrollView, StyleSheet, Pressable,
   TextInput, ActivityIndicator,
-  KeyboardAvoidingView, Platform,
+  Platform,
   FlatList, TouchableOpacity, BackHandler, Modal,
   StatusBar, Image, AppState, Animated as RNAnimated,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNavContext } from './_layout';
@@ -1263,7 +1264,7 @@ export default function Addresses() {
       <ThemedAlertHost />
 
       {screen === 'form' ? (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === 'ios'}>
           <ScrollView style={s.scroll} showsVerticalScrollIndicator={false}
             contentContainerStyle={[s.scrollContent, { paddingTop: insets.top + SPACING[2] }]} keyboardShouldPersistTaps="handled">
 

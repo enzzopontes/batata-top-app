@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getSavedUserRaw, setSavedUser } from './savedUserStorage';
 
 export const LEGACY_SOFT_LOGOUT_KEY = '@batatatop:softLoggedOut';
 export const SAVED_USER_KEY = '@batatatop:savedUser';
@@ -48,14 +49,14 @@ async function _runMigrationLogic() {
   const softLogoutVal = await AsyncStorage.getItem(LEGACY_SOFT_LOGOUT_KEY);
 
   // Sanitiza savedUser caso tenha resíduo de telefone de versões antigas
-  const savedUserRaw = await AsyncStorage.getItem(SAVED_USER_KEY);
+  const savedUserRaw = await getSavedUserRaw();
   let existingSavedUser = null;
   if (savedUserRaw) {
     try {
       existingSavedUser = JSON.parse(savedUserRaw);
       if (existingSavedUser && typeof existingSavedUser === 'object' && 'phone' in existingSavedUser) {
         delete existingSavedUser.phone;
-        await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(existingSavedUser));
+        await setSavedUser(existingSavedUser);
       }
     } catch {
       // Ignora erro de parse em savedUser corrompido
@@ -104,7 +105,7 @@ async function _runMigrationLogic() {
             }
 
             const newSavedUser = { name, email, provider };
-            await AsyncStorage.setItem(SAVED_USER_KEY, JSON.stringify(newSavedUser));
+            await setSavedUser(newSavedUser);
           }
         } catch {
           // Se a sessão no storage não for JSON válido, segue para expurgo

@@ -148,7 +148,7 @@ export async function registerForAdminPushNotifications(userId) {
     if (error) {
       console.error('[push] Erro ao persistir token em admin_push_tokens:', error.message);
     } else if (__DEV__) {
-      console.log('[push] Token admin registrado com sucesso no Supabase:', expoPushToken);
+      console.log('[push] Token admin registrado com sucesso no Supabase:', `${String(expoPushToken).slice(0, 12)}…`);
     }
 
     return expoPushToken;

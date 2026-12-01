@@ -113,6 +113,7 @@ const {
   getEffectiveSession,
   ensureAuthReady,
   SAVED_USER_KEY,
+  SAVED_USER_SECURE_KEY,
 } = require('../authSession');
 
 const EXACT_LITERAL_SOFT_LOGOUT_KEY = '@batatatop:softLoggedOut';
@@ -372,7 +373,7 @@ describe('LargeSecureStore & Auth Migration Suite', () => {
 
       await ensureAuthReady();
 
-      const savedUserRaw = mockAsyncStorageStore.get(SAVED_USER_KEY);
+      const savedUserRaw = mockSecureStoreMap.get(SAVED_USER_SECURE_KEY);
       expect(savedUserRaw).toBeDefined();
       const savedUser = JSON.parse(savedUserRaw);
       expect(savedUser.name).toBe('Usuário Google');
@@ -465,7 +466,7 @@ describe('LargeSecureStore & Auth Migration Suite', () => {
 
       await ensureLegacyMigration();
 
-      const savedRaw = mockAsyncStorageStore.get(SAVED_USER_KEY);
+      const savedRaw = mockSecureStoreMap.get(SAVED_USER_SECURE_KEY);
       const sanitized = JSON.parse(savedRaw);
       expect(sanitized.name).toBe('Cliente Antigo');
       expect(sanitized.email).toBe('antigo@test.com');
@@ -521,7 +522,7 @@ describe('LargeSecureStore & Auth Migration Suite', () => {
       const res = await performLogout(true);
       expect(res.success).toBe(true);
 
-      const savedRaw = mockAsyncStorageStore.get(SAVED_USER_KEY);
+      const savedRaw = mockSecureStoreMap.get(SAVED_USER_SECURE_KEY);
       expect(savedRaw).toBeDefined();
       const saved = JSON.parse(savedRaw);
       expect(saved.name).toBe('Usuário Local');
